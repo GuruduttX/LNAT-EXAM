@@ -66,7 +66,7 @@ export default function UniversityGallerySection({
       </h2>
 
       <p className="text-xs text-slate-500 -mt-2">
-        Use Cloudinary uploads for both campus and city-life images. Aim for at
+        Upload WEBP images for both campus and city-life images. Aim for at
         least 4 campus images and 4 city-life images so the university page has
         enough depth for the carousel and supporting sections.
       </p>
