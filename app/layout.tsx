@@ -1,10 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Playfair_Display,
-  Lato,
-  Cormorant_Garamond,
-  Libre_Baskerville,
-} from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/utils/Navbar";
 import Footer from "@/utils/Footer";
@@ -14,18 +9,24 @@ import { SITE_CHROME_PAGE } from "@/utils/siteChrome.content";
 import { getPageContent } from "@/lib/pages/getPageContent";
 
 
-const playfair = Playfair_Display({
+// The fonts are self-hosted from app/fonts (latin subset, the files Google Fonts
+// serves): next/font/google fetched them from fonts.googleapis.com at build time,
+// which failed on the build server.
+const playfair = localFont({
+  src: [{ path: "./fonts/playfair-display-400-900.woff2", weight: "400 900", style: "normal" }],
   variable: "--font-playfair",
-  subsets: ["latin"],
+  adjustFontFallback: "Times New Roman",
   // Only used for section headings below the fold; preloading it put a 38 KB
   // file in front of the hero image on every page.
   preload: false,
 });
 
-const lato = Lato({
+const lato = localFont({
+  src: [
+    { path: "./fonts/lato-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/lato-700.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-lato",
-  subsets: ["latin"],
-  weight: ["400", "700"],
   // Not preloaded: the homepage never renders Lato (its sections use Poppins),
   // so a preload there was 28 KB competing with the hero image. Other pages
   // still fetch it as soon as the stylesheet is parsed.
@@ -36,18 +37,20 @@ const lato = Lato({
 // fonts.googleapis.com, which blocked rendering and chained two extra
 // cross-origin requests. next/font self-hosts them and inlines the @font-face.
 // (Poppins is only used on the homepage, so it lives in app/page.tsx.)
-const cormorant = Cormorant_Garamond({
+const cormorant = localFont({
+  src: [{ path: "./fonts/cormorant-garamond-300-600.woff2", weight: "300 600", style: "normal" }],
   variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  adjustFontFallback: "Times New Roman",
   preload: false,
 });
 
-const baskerville = Libre_Baskerville({
+const baskerville = localFont({
+  src: [
+    { path: "./fonts/libre-baskerville-400-700.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/libre-baskerville-400-700-italic.woff2", weight: "400 700", style: "italic" },
+  ],
   variable: "--font-baskerville",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
+  adjustFontFallback: "Times New Roman",
   preload: false,
 });
 

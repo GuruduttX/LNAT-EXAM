@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import localFont from "next/font/local";
 
 import HomeHero from "@/components/Home/Homehero";
 import type { FeaturedUniversityCardData } from "@/components/Home/FeaturedUniversities/UniversityGrid";
@@ -46,10 +46,16 @@ const FinalCTA = dynamic(() => import("@/components/Home/FinalCTA"));
 
 // Declared here rather than in the root layout so its preload hints are only
 // emitted on the homepage, the one route whose sections use Poppins.
-const poppins = Poppins({
+const poppins = localFont({
+  src: [
+    { path: "./fonts/poppins-300.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/poppins-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/poppins-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/poppins-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/poppins-800.woff2", weight: "800", style: "normal" },
+  ],
   variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
 });
 
 export const revalidate = 3600;
