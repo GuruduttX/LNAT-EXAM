@@ -1,17 +1,27 @@
 import { getSiteUrl } from "@/lib/siteUrl";
 import { createUrlSet, createXmlResponse } from "@/lib/sitemapXml";
+import { hiddenPagePaths } from "@/lib/pages/visibility";
+import { publishedCustomPagesForSitemap } from "@/lib/customPages";
 
+/* Code-built pages (minus any hidden or redirected through the /mcp connector) and published custom pages. */
 export async function GET() {
   const siteUrl = getSiteUrl();
+  const hidden = await hiddenPagePaths().catch(() => new Set<string>());
+  const custom = await publishedCustomPagesForSitemap().catch(() => []);
+
+  const pages = [
+    { path: "/", changefreq: "weekly" as const, priority: 1 },
+    { path: "/universities", changefreq: "weekly" as const, priority: 0.9 },
+    { path: "/blog", changefreq: "weekly" as const, priority: 0.9 },
+    { path: "/topics", changefreq: "weekly" as const, priority: 0.8 },
+    { path: "/faq", changefreq: "monthly" as const, priority: 0.7 },
+    { path: "/about", changefreq: "monthly" as const, priority: 0.7 },
+    { path: "/how-to-apply", changefreq: "monthly" as const, priority: 0.7 },
+  ].filter((p) => !hidden.has(p.path));
 
   const xml = createUrlSet([
-    { loc: siteUrl, changefreq: "weekly", priority: 1 },
-    { loc: `${siteUrl}/universities`, changefreq: "weekly", priority: 0.9 },
-    { loc: `${siteUrl}/blog`, changefreq: "weekly", priority: 0.9 },
-    { loc: `${siteUrl}/topics`, changefreq: "weekly", priority: 0.8 },
-    { loc: `${siteUrl}/faq`, changefreq: "monthly", priority: 0.7 },
-    { loc: `${siteUrl}/about`, changefreq: "monthly", priority: 0.7 },
-    { loc: `${siteUrl}/how-to-apply`, changefreq: "monthly", priority: 0.7 },
+    ...pages.map((p) => ({ loc: p.path === "/" ? siteUrl : `${siteUrl}${p.path}`, changefreq: p.changefreq, priority: p.priority })),
+    ...custom.map((c) => ({ loc: `${siteUrl}${c.path}`, lastmod: c.lastModified, changefreq: "monthly" as const, priority: 0.6 })),
   ]);
 
   return createXmlResponse(xml);

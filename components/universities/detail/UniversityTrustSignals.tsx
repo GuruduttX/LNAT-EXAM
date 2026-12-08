@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useInView, type Variants } from "framer-motion";
 import { Award, BadgeCheck, MessageSquareQuote, ShieldCheck } from "lucide-react";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
 
 interface Testimonial {
   name: string;
@@ -23,6 +24,8 @@ interface UniversityTrustSignalsProps {
     notableAlumni?: string[];
     testimonials?: Testimonial[];
   };
+  /** Shared template copy (app/universities/[slug]/content.ts). */
+  content: UniversityTemplateContent["trustSignals"];
 }
 
 const fadeUp: Variants = {
@@ -54,6 +57,7 @@ function formatDate(value?: string | Date) {
 
 export default function UniversityTrustSignals({
   university,
+  content,
 }: UniversityTrustSignalsProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -86,7 +90,7 @@ export default function UniversityTrustSignals({
             >
               <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
               <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                Trust & Credibility
+                {content.eyebrow}
               </span>
               <div className="h-px w-8 bg-[#C9A84C]/40" />
             </motion.div>
@@ -94,7 +98,7 @@ export default function UniversityTrustSignals({
               variants={fadeUp}
               className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] md:text-start"
             >
-              Credibility signals for better decisions
+              {content.heading}
             </motion.h2>
 
             {hasEditorialSignal ? (
@@ -106,7 +110,7 @@ export default function UniversityTrustSignals({
                   <ShieldCheck size={20} />
                 </div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                  Editorial review
+                  {content.editorialLabel}
                 </p>
                 {university.reviewedBy?.name ? (
                   <p className="mt-3 text-[15px] font-bold">
@@ -118,7 +122,10 @@ export default function UniversityTrustSignals({
                 ) : null}
                 {factCheckedDate ? (
                   <p className="mt-2 text-[13px] leading-6 text-white/70">
-                    Last fact checked on {factCheckedDate}
+                    {content.factCheckedText.replace(
+                      "{date}",
+                      () => factCheckedDate,
+                    )}
                   </p>
                 ) : null}
               </motion.div>
@@ -138,7 +145,7 @@ export default function UniversityTrustSignals({
               >
                 <div className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
                   <Award size={15} />
-                  Awards & recognition
+                  {content.awardsLabel}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {awards.map((award) => (
@@ -160,7 +167,7 @@ export default function UniversityTrustSignals({
               >
                 <div className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
                   <BadgeCheck size={15} />
-                  Additional notable alumni
+                  {content.notableAlumniLabel}
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {notableAlumni.map((alumnus) => (

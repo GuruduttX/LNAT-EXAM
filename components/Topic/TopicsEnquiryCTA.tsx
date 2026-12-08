@@ -2,11 +2,32 @@
 
 import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { ArrowRight, Compass, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Compass,
+  GraduationCap,
+  ShieldCheck,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 
+import type { TopicsIndexContent } from "@/app/topics/content";
+import { rich } from "@/lib/pages/rich";
 import EnquiryPopupForm from "@/utils/EnquiryForm";
 
-export default function TopicsEnquiryCTA() {
+/** Icons a point can name (content.ts `cta.points[].icon`); anything else shows the compass. */
+const ICONS: Record<string, LucideIcon> = {
+  compass: Compass,
+  "shield-check": ShieldCheck,
+  sparkles: Sparkles,
+  "graduation-cap": GraduationCap,
+};
+
+interface TopicsEnquiryCTAProps {
+  content: TopicsIndexContent["cta"];
+}
+
+export default function TopicsEnquiryCTA({ content }: TopicsEnquiryCTAProps) {
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.25 });
@@ -39,28 +60,28 @@ export default function TopicsEnquiryCTA() {
               <div className="flex items-center justify-center gap-3 lg:justify-start">
                 <span className="h-px w-9 bg-[#C9A84C]" />
                 <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#D9C39A]">
-                  Admissions Guidance
+                  {content.eyebrow}
                 </p>
               </div>
 
               <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight text-[#FDFBF5] sm:text-4xl">
-                Turn your reading path into a focused LNAT plan
+                {rich(content.heading)}
               </h2>
               <p className="mx-auto mt-4 max-w-3xl text-sm leading-7 text-[#C7D2DF] sm:text-base lg:mx-0">
-                Not sure which topic to begin with or how to connect your LNAT
-                preparation with university shortlisting? Share your goals and
-                request structured admissions guidance.
+                {rich(content.text)}
               </p>
 
               <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-[#D7E0EA] lg:justify-start">
-                <span className="inline-flex items-center gap-2">
-                  <Compass className="h-4 w-4 text-[#C9A84C]" />
-                  Clarify your next preparation step
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-[#C9A84C]" />
-                  Request admissions support
-                </span>
+                {content.points.map((point, index) => {
+                  const Icon = ICONS[point.icon] ?? Compass;
+
+                  return (
+                    <span key={index} className="inline-flex items-center gap-2">
+                      <Icon className="h-4 w-4 text-[#C9A84C]" />
+                      {point.text}
+                    </span>
+                  );
+                })}
               </div>
             </div>
 
@@ -70,11 +91,11 @@ export default function TopicsEnquiryCTA() {
                 onClick={() => setIsEnquiryOpen(true)}
                 className="group inline-flex items-center justify-center gap-3 rounded-full bg-[#D8B34F] px-6 py-3.5 text-sm font-semibold text-[#0E1B2A] shadow-[0_12px_30px_rgba(201,168,76,0.22)] transition-colors hover:bg-[#E4C467] focus:outline-none focus:ring-2 focus:ring-[#F6E2A6] focus:ring-offset-2 focus:ring-offset-[#0D1B2D]"
               >
-                Request Guidance
+                {content.buttonLabel}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </button>
               <p className="mt-3 max-w-xs text-center text-xs leading-5 text-[#A9B6C5] lg:text-right">
-                Tell us your target universities and current preparation stage.
+                {rich(content.note)}
               </p>
             </div>
           </div>

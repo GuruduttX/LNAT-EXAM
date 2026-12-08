@@ -21,6 +21,10 @@ export interface UniversityHeroCardProps {
   lnatRequired?: boolean;
   /** CTA button text */
   ctaText?: string;
+  /** Text of the "LNAT Required" badge */
+  requiredLabel?: string;
+  /** Alt text of the background image (defaults to "<name> campus") */
+  imageAlt?: string;
   /** Optional delay for entrance animation */
   delay?: number;
 }
@@ -50,6 +54,8 @@ export default function UniversityHeroCard({
   ranking,
   lnatRequired = true,
   ctaText = "Explore University",
+  requiredLabel = "LNAT Required",
+  imageAlt,
   delay = 0,
 }: UniversityHeroCardProps) {
   return (
@@ -65,7 +71,7 @@ export default function UniversityHeroCard({
       <div className="absolute inset-0 w-full h-full overflow-hidden">
         <img
           src={imageUrl}
-          alt={`${name} campus`}
+          alt={imageAlt ?? `${name} campus`}
           loading="lazy"
           decoding="async"
           className="w-full h-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105"
@@ -95,7 +101,7 @@ export default function UniversityHeroCard({
                 strokeWidth={2}
                 className="text-[#C4A47C]"
               />
-              LNAT Required
+              {requiredLabel}
             </span>
           )}
         </div>

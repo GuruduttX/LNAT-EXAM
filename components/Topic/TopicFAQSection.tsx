@@ -9,9 +9,15 @@ import {
 } from "framer-motion";
 import { ArrowRight, HelpCircle, X } from "lucide-react";
 
+import type { TopicTemplateContent } from "@/app/topics/[slug]/content";
+import { plain, rich } from "@/lib/pages/rich";
 import type { IUniversityFAQ } from "@/types/backend.types";
 
+const HL =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
+
 interface TopicFAQSectionProps {
+  content: TopicTemplateContent["faq"];
   faqItems?: IUniversityFAQ[];
 }
 
@@ -50,7 +56,10 @@ const modalContent: Variants = {
   },
 };
 
-export default function TopicFAQSection({ faqItems }: TopicFAQSectionProps) {
+export default function TopicFAQSection({
+  content,
+  faqItems,
+}: TopicFAQSectionProps) {
   const [activeFaq, setActiveFaq] = useState<IUniversityFAQ | null>(null);
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -94,7 +103,7 @@ export default function TopicFAQSection({ faqItems }: TopicFAQSectionProps) {
           >
             <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
             <p className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-              Topic FAQ
+              {content.eyebrow}
             </p>
             <div className="h-px w-8 bg-[#C9A84C]/40" />
           </motion.div>
@@ -103,18 +112,13 @@ export default function TopicFAQSection({ faqItems }: TopicFAQSectionProps) {
             variants={fadeUp}
             className="max-w-3xl text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] md:text-start"
           >
-            Common questions about this{" "}
-            <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-              LNAT topic
-            </span>
+            {rich(content.heading, { hl: HL })}
           </motion.h2>
           <motion.p
             variants={fadeUp}
             className="mt-3 max-w-3xl text-center text-[13px] leading-relaxed text-slate-500 sm:text-sm md:text-start"
           >
-            Short, direct answers help students and search systems understand
-            the key decisions, definitions, and next steps connected to this
-            topic hub.
+            {rich(content.text)}
           </motion.p>
         </motion.div>
 
@@ -140,7 +144,7 @@ export default function TopicFAQSection({ faqItems }: TopicFAQSectionProps) {
                 </span>
               </div>
               <div className="ml-9 mt-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400 transition-colors duration-200 group-hover:text-[#C9A84C]">
-                Read answer
+                {content.readAnswer}
                 <ArrowRight
                   size={12}
                   className="transition-transform duration-200 group-hover:translate-x-1"
@@ -178,7 +182,7 @@ export default function TopicFAQSection({ faqItems }: TopicFAQSectionProps) {
                   type="button"
                   onClick={() => setActiveFaq(null)}
                   className="absolute right-4 top-5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#0D1B3E]"
-                  aria-label="Close FAQ answer"
+                  aria-label={plain(content.closeAriaLabel)}
                 >
                   <X size={16} />
                 </button>
@@ -188,7 +192,7 @@ export default function TopicFAQSection({ faqItems }: TopicFAQSectionProps) {
                     <HelpCircle size={16} strokeWidth={2} />
                   </div>
                   <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                    Topic Answer
+                    {content.answerLabel}
                   </span>
                 </div>
 
@@ -208,7 +212,7 @@ export default function TopicFAQSection({ faqItems }: TopicFAQSectionProps) {
                     onClick={() => setActiveFaq(null)}
                     className="rounded-xl border border-black/[0.07] bg-[#F7F3EC] px-5 py-2 text-[12px] font-bold text-[#0D1B3E] transition-colors hover:bg-black/[0.03]"
                   >
-                    Close
+                    {content.closeLabel}
                   </button>
                 </div>
               </div>

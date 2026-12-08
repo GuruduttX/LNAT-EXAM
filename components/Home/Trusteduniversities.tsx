@@ -4,119 +4,51 @@ import React, { useRef } from "react";
 import Image from "next/image";
 import { m, useInView } from "framer-motion";
 import { ShieldCheck, MapPin, ArrowUpRight } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { HomeTopContent } from "@/app/home-content/top";
 
 // ─────────────────────────────────────────────────────────────
-// Data
+// Copy lives in app/home-content/top.ts (`trustedUniversities`), editable
+// through the CMS. Card images are local, pre-cropped to 2× the card size
+// where possible.
 // ─────────────────────────────────────────────────────────────
 
-interface University {
-  id: string;
-  name: string;
-  location: string;
-  shortName: string;
-  founded: string;
-  rank: string;
-  accent: string; // card top-border accent colour
-  img: string; // local, pre-cropped to 2× the card size where possible
-  bg: string; // subtle card bg tint
-}
+type TrustedContent = HomeTopContent["trustedUniversities"];
+type University = TrustedContent["universities"][number];
 
-const universities: University[] = [
-  {
-    id: "oxford",
-    name: "University of Oxford",
-    shortName: "Oxford",
-    location: "Oxford, UK",
-    founded: "Est. 1096",
-    rank: "#1 in UK",
-    accent: "#0D1B3E",
-    img: "/images/universities/oxford.webp",
-    bg: "rgba(13,27,62,0.03)",
-  },
-  {
-    id: "cambridge",
-    name: "University of Cambridge",
-    shortName: "Cambridge",
-    location: "Cambridge, UK",
-    founded: "Est. 1209",
-    rank: "#2 in UK",
-    accent: "#C9A84C",
-    img: "/images/universities/cambridge.webp",
-    bg: "rgba(201,168,76,0.04)",
-  },
-  {
-    id: "ucl",
-    name: "UCL",
-    shortName: "UCL",
-    location: "London, UK",
-    founded: "Est. 1826",
-    rank: "Top 10 Global",
-    accent: "#C9A84C",
-    img: "https://uclpress.co.uk/wp-content/uploads/2026/03/SOL-telegraph-header-1024x538.png",
-    bg: "rgba(201,168,76,0.03)",
-  },
-  {
-    id: "lse",
-    name: "London School of Economics",
-    shortName: "LSE",
-    location: "London, UK",
-    founded: "Est. 1895",
-    rank: "Top 50 Global",
-    accent: "#0D1B3E",
-    img: "/images/universities/lse.webp",
-    bg: "rgba(13,27,62,0.03)",
-  },
-  {
-    id: "kcl",
-    name: "King's College London",
-    shortName: "King's",
-    location: "London, UK",
-    founded: "Est. 1829",
-    rank: "Top 40 Global",
-    accent: "#C9A84C",
-    img: "/images/universities/kcl.webp",
-    bg: "rgba(201,168,76,0.03)",
-  },
-  {
-    id: "bristol",
-    name: "University of Bristol",
-    shortName: "Bristol",
-    location: "Bristol, UK",
-    founded: "Est. 1909",
-    rank: "Top 60 Global",
-    accent: "#0D1B3E",
-    img: "/images/universities/bristol.webp",
-    bg: "rgba(13,27,62,0.03)",
-  },
-  {
-    id: "durham",
-    name: "Durham University",
-    shortName: "Durham",
-    location: "Durham, UK",
-    founded: "Est. 1832",
-    rank: "Top 100 Global",
-    accent: "#C9A84C",
-    img: "/images/universities/durham.webp",
-    bg: "rgba(201,168,76,0.03)",
-  },
-  {
-    id: "glasgow",
-    name: "University of Glasgow",
-    shortName: "Glasgow",
-    location: "Glasgow, UK",
-    founded: "Est. 1451",
-    rank: "Top 100 Global",
-    accent: "#0D1B3E",
-    img: "/images/universities/glasgow.webp",
-    bg: "rgba(13,27,62,0.03)",
-  },
-];
+const GOLD_GRADIENT_TEXT: React.CSSProperties = {
+  background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
+  WebkitBackgroundClip: "text",
+  WebkitTextFillColor: "transparent",
+  backgroundClip: "text",
+};
+
+/** `==words==` in a heading → the gold gradient span; the rest stays plain text. */
+const goldText = (text: string) =>
+  text
+    .split(/==(.+?)==/)
+    .map((part, i) =>
+      i % 2 ? (
+        <span key={i} style={GOLD_GRADIENT_TEXT}>
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    )
+    .filter((part) => part !== "");
 
 // ─────────────────────────────────────────────────────────────
 // Card
 // ─────────────────────────────────────────────────────────────
 
-const UniversityCard = ({ university }: { university: University }) => (
+const UniversityCard = ({
+  university,
+  requiredLabel,
+}: {
+  university: University;
+  requiredLabel: string;
+}) => (
   <div
     className="relative shrink-0 w-65 rounded-2xl overflow-hidden group cursor-pointer select-none"
     style={{
@@ -145,14 +77,14 @@ const UniversityCard = ({ university }: { university: University }) => (
     {/* Image */}
     <div className="relative w-full h-27.5 overflow-hidden">
       <Image
-        src={university.img}
+        src={university.image}
         alt={university.name}
         fill
         sizes="260px"
         quality={60}
         // uclpress.co.uk refuses server-side fetches, so it can't go through
         // the optimizer and is requested straight from the browser instead.
-        unoptimized={university.img.startsWith("http")}
+        unoptimized={university.image.startsWith("http")}
         className="object-cover transition-transform duration-700 group-hover:scale-105"
         draggable={false}
       />
@@ -188,7 +120,7 @@ const UniversityCard = ({ university }: { university: University }) => (
     </div>
 
     {/* Body */}
-    <div className="p-3 pt-3" style={{ background: university.bg }}>
+    <div className="p-3 pt-3" style={{ background: university.tint }}>
       {/* LNAT badge */}
       <div className="flex items-center justify-between mb-2.5">
         <div
@@ -206,7 +138,7 @@ const UniversityCard = ({ university }: { university: University }) => (
               fontFamily: "var(--font-poppins), sans-serif",
             }}
           >
-            LNAT Required
+            {requiredLabel}
           </span>
         </div>
         <span
@@ -248,10 +180,12 @@ const UniversityCard = ({ university }: { university: University }) => (
 
 const CarouselRow = ({
   items,
+  requiredLabel,
   direction = 1,
   speed = 35,
 }: {
   items: University[];
+  requiredLabel: string;
   direction?: 1 | -1;
   speed?: number;
 }) => {
@@ -283,7 +217,11 @@ const CarouselRow = ({
         style={{ width: `${repeated.length * 280}px` }}
       >
         {repeated.map((uni, i) => (
-          <UniversityCard key={`${uni.id}-${i}`} university={uni} />
+          <UniversityCard
+            key={`${uni.name}-${i}`}
+            university={uni}
+            requiredLabel={requiredLabel}
+          />
         ))}
       </m.div>
     </div>
@@ -294,7 +232,7 @@ const CarouselRow = ({
 // Section heading
 // ─────────────────────────────────────────────────────────────
 
-const SectionHeading = () => {
+const SectionHeading = ({ content }: { content: TrustedContent }) => {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
 
@@ -311,7 +249,7 @@ const SectionHeading = () => {
           className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C9A84C]"
           style={{ fontFamily: "var(--font-poppins), sans-serif" }}
         >
-          Institutional Trust
+          {content.eyebrow}
         </span>
         <div className="h-px w-10 bg-[#C9A84C]/40" />
       </m.div>
@@ -327,18 +265,7 @@ const SectionHeading = () => {
           fontFamily: "var(--font-poppins), sans-serif",
         }}
       >
-        Who accepts{" "}
-        <span
-          style={{
-            background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          LNAT scores
-        </span>{" "}
-        in India and the UK?
+        {goldText(content.title)}
       </m.h2>
 
       <m.p
@@ -348,9 +275,7 @@ const SectionHeading = () => {
         className="text-slate-500 max-w-lg leading-relaxed"
         style={{ fontSize: "14px", fontFamily: "var(--font-poppins), sans-serif" }}
       >
-        Your LNAT score unlocks the most prestigious undergraduate law programs
-        globally. Each of these universities requires it as a core admission
-        criterion.
+        {rich(content.text)}
       </m.p>
     </div>
   );
@@ -360,7 +285,11 @@ const SectionHeading = () => {
 // Main Component
 // ─────────────────────────────────────────────────────────────
 
-export default function TrustedUniversities() {
+export default function TrustedUniversities({
+  content,
+}: {
+  content: TrustedContent;
+}) {
   return (
     <section
       className="relative py-8 lg:py-10 overflow-hidden"
@@ -390,14 +319,20 @@ export default function TrustedUniversities() {
       <div className="relative z-10">
         {/* Heading — constrained */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading />
+          <SectionHeading content={content} />
         </div>
 
         {/* Carousels — full bleed */}
         <div className="flex flex-col gap-4">
-          <CarouselRow items={universities} direction={1} speed={40} />
           <CarouselRow
-            items={[...universities].reverse()}
+            items={content.universities}
+            requiredLabel={content.requiredLabel}
+            direction={1}
+            speed={40}
+          />
+          <CarouselRow
+            items={[...content.universities].reverse()}
+            requiredLabel={content.requiredLabel}
             direction={-1}
             speed={50}
           />
@@ -412,12 +347,7 @@ export default function TrustedUniversities() {
             transition={{ duration: 0.7 }}
             className="flex flex-wrap justify-center gap-6"
           >
-            {[
-              { value: "12+", label: "LNAT universities" },
-              { value: "2026", label: "Admissions cycle" },
-              { value: "500+", label: "Indian students placed" },
-              { value: "80%", label: "Reasoning Focused" },
-            ].map((s, i) => (
+            {content.stats.map((s, i) => (
               <div
                 key={i}
                 className="flex flex-col items-center px-5 py-2 rounded-xl"

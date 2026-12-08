@@ -10,6 +10,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
 
 interface UniversityQuickFactsProps {
   university: {
@@ -19,6 +20,8 @@ interface UniversityQuickFactsProps {
     tuitionFee?: string;
     acceptanceRate?: string;
   };
+  /** Shared template copy (app/universities/[slug]/content.ts). */
+  content: UniversityTemplateContent["quickFacts"];
 }
 
 interface StatItem {
@@ -50,6 +53,7 @@ const stagger: Variants = {
 
 export default function UniversityQuickFacts({
   university,
+  content,
 }: UniversityQuickFactsProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -63,27 +67,27 @@ export default function UniversityQuickFacts({
   const stats: StatItem[] = [
     {
       icon: Globe2,
-      label: "Global Ranking",
+      label: content.globalRankingLabel,
       value: formatFact(university.globalRanking),
     },
     {
       icon: Trophy,
-      label: "Law Ranking",
+      label: content.lawSchoolRankingLabel,
       value: formatFact(university.lawSchoolRanking),
     },
     {
       icon: Calendar,
-      label: "App Deadline",
+      label: content.applicationDeadlineLabel,
       value: formatFact(university.applicationDeadline),
     },
     {
       icon: GraduationCap,
-      label: "Tuition Fee",
+      label: content.tuitionFeeLabel,
       value: formatFact(university.tuitionFee),
     },
     {
       icon: Users,
-      label: "Acceptance Rate",
+      label: content.acceptanceRateLabel,
       value: formatFact(university.acceptanceRate),
     },
   ].filter((stat) => stat.value !== "");

@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, ListFilter } from "lucide-react";
+import type { FaqContent } from "@/app/faq/content";
 
 interface FAQCategoryNavProps {
   categories: string[];
+  content: FaqContent["categoryNav"];
 }
 
-export default function FAQCategoryNav({ categories }: FAQCategoryNavProps) {
+export default function FAQCategoryNav({ categories, content }: FAQCategoryNavProps) {
   const [activeTab, setActiveTab] = useState(categories[0]);
 
   // Smooth scroll to the category section
@@ -40,7 +42,7 @@ export default function FAQCategoryNav({ categories }: FAQCategoryNavProps) {
               <ListFilter size={14} strokeWidth={2.5} />
             </div>
             <h2 className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#0D1B3E]">
-              Filter by Category
+              {content.heading}
             </h2>
           </div>
 

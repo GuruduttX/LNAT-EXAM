@@ -10,7 +10,10 @@ import {
   GraduationCap,
   ShieldAlert,
   AlertCircle,
+  type LucideIcon,
 } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { HomeBottomContent } from "@/app/home-content/bottom";
 
 // --- Animation Variants ---
 const sectionVariants: Variants = {
@@ -30,161 +33,44 @@ const fadeUp: Variants = {
   },
 };
 
-const FILTERS = ["ALL", "UCAS", "LNAT", "OXBRIDGE", "INTERVIEWS"] as const;
+// Copy lives in app/home-content/bottom.ts (`timeline`), editable through the CMS.
+type TimelineContent = HomeBottomContent["timeline"];
 
-const timelineData = [
-  {
-    id: 1,
-    month: "JAN — JUL 2026",
-    title: "Early Preparation Phase",
-    short:
-      "Students begin profile building, LNAT preparation, and legal reading.",
-    category: ["LNAT"],
-    urgency: "normal",
-    icon: GraduationCap,
-    details: [
-      "Build academic profile and supercurricular depth.",
-      "Read legal essays, current affairs, and opinion journalism.",
-      "Begin structured LNAT preparation.",
-      "Draft early personal statement ideas.",
-    ],
-    note: "This is unofficial preparation time, but it heavily influences elite law school outcomes.",
-  },
-  {
-    id: 2,
-    month: "MAY 2026",
-    title: "UCAS Applications Open",
-    short:
-      "Students can officially begin their UCAS application for 2027 entry.",
-    category: ["UCAS"],
-    urgency: "important",
-    icon: FileText,
-    details: [
-      "Create UCAS account.",
-      "Start drafting personal statement.",
-      "Shortlist universities.",
-      "Understand LNAT university requirements.",
-    ],
-    note: "Strong applicants usually begin drafting applications months before submission.",
-  },
-  {
-    id: 3,
-    month: "AUGUST 2026",
-    title: "LNAT Registration Opens",
-    short: "Students can now reserve their LNAT testing slot.",
-    category: ["LNAT"],
-    urgency: "important",
-    icon: Clock3,
-    details: [
-      "Book LNAT exam slot early.",
-      "Choose preferred test center.",
-      "Continue refining UCAS application.",
-      "Practice timed comprehension sections.",
-    ],
-    note: "Popular testing centers in India fill quickly during peak admissions season.",
-  },
-  {
-    id: 4,
-    month: "SEPTEMBER 2026",
-    title: "Testing & Submission Window",
-    short: "UCAS submissions and LNAT testing officially begin.",
-    category: ["UCAS", "LNAT"],
-    urgency: "important",
-    icon: CalendarClock,
-    details: [
-      "Begin submitting completed UCAS applications.",
-      "Attempt LNAT during the early testing cycle.",
-      "Finalize academic references and documents.",
-      "Review Oxbridge-specific requirements.",
-    ],
-    note: "Taking the LNAT earlier gives more buffer before the Oxford deadline.",
-  },
-  {
-    id: 5,
-    month: "15 OCTOBER 2026",
-    title: "Oxbridge Final Deadline",
-    short: "The most critical deadline for elite UK law applicants.",
-    category: ["UCAS", "LNAT", "OXBRIDGE"],
-    urgency: "critical",
-    icon: ShieldAlert,
-    details: [
-      "Submit Oxford or Cambridge UCAS application.",
-      "Complete LNAT before the deadline.",
-      "Applicable for Medicine, Dentistry, and Veterinary courses too.",
-      "Late submissions are generally not accepted.",
-    ],
-    note: "Missing this deadline can invalidate an Oxbridge law application entirely.",
-  },
-  {
-    id: 6,
-    month: "NOV — DEC 2026",
-    title: "Oxbridge Interviews",
-    short: "Shortlisted applicants are invited for academic interviews.",
-    category: ["INTERVIEWS", "OXBRIDGE"],
-    urgency: "important",
-    icon: GraduationCap,
-    details: [
-      "Prepare for analytical and discussion-based interviews.",
-      "Expect critical thinking and reasoning questions.",
-      "Review personal statement and submitted material.",
-      "Practice structured argument formation.",
-    ],
-    note: "Oxford interviews evaluate intellectual curiosity more than memorized legal knowledge.",
-  },
-  {
-    id: 7,
-    month: "JANUARY 2027",
-    title: "Main UCAS Deadline",
-    short: "Final application deadline for most non-Oxbridge universities.",
-    category: ["UCAS"],
-    urgency: "critical",
-    icon: FileText,
-    details: [
-      "Submit applications for remaining UK universities.",
-      "Ensure all academic references are completed.",
-      "Track application confirmations and communications.",
-      "Prepare for potential university-specific follow-ups.",
-    ],
-    note: "Many top universities outside Oxbridge still receive highly competitive law applications.",
-  },
-];
+/** Icons a milestone can name (`milestones[].icon`); anything else shows the calendar. */
+const ICONS: Record<string, LucideIcon> = {
+  "graduation-cap": GraduationCap,
+  "file-text": FileText,
+  clock: Clock3,
+  "calendar-clock": CalendarClock,
+  "shield-alert": ShieldAlert,
+};
 
-const updatesData = [
-  {
-    id: "u1",
-    text: "Indian students applying to Oxford Law should ideally complete LNAT preparation before September.",
-  },
-  {
-    id: "u2",
-    text: "UCAS and LNAT are separate systems — both are required for LNAT universities.",
-  },
-  {
-    id: "u3",
-    text: "Predicted Class 12 scores play a major role in UK undergraduate admissions.",
-  },
-];
-
-export default function LNATTimeline() {
+export default function LNATTimeline({ content }: { content: TimelineContent }) {
+  const c = content;
   const containerRef = useRef<HTMLElement>(null);
   const timelineCardRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const isInView = useInView(containerRef, { once: true, margin: "-10% 0px" });
 
-  const [activeFilter, setActiveFilter] =
-    useState<(typeof FILTERS)[number]>("ALL");
+  // Milestones carry their position as id; null filter = "ALL".
+  const timelineData = useMemo(
+    () => c.milestones.map((item, id) => ({ ...item, id })),
+    [c.milestones],
+  );
+  const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const filteredTimeline = useMemo(() => {
-    if (activeFilter === "ALL") return timelineData;
-    return timelineData.filter((item) => item.category.includes(activeFilter));
-  }, [activeFilter]);
+    if (activeFilter === null) return timelineData;
+    return timelineData.filter((item) => item.categories.includes(activeFilter));
+  }, [activeFilter, timelineData]);
 
   const openTimelineItem = (id: number, shouldScroll = false) => {
     const selectedItem = timelineData.find((item) => item.id === id);
     const isVisibleInCurrentFilter =
-      activeFilter === "ALL" || selectedItem?.category.includes(activeFilter);
+      activeFilter === null || selectedItem?.categories.includes(activeFilter);
 
     if (!isVisibleInCurrentFilter) {
-      setActiveFilter("ALL");
+      setActiveFilter(null);
     }
 
     setExpandedId(id);
@@ -227,21 +113,17 @@ export default function LNATTimeline() {
           <div className="mb-4 flex items-center justify-center gap-3">
             <div className="h-px w-6 bg-[#C9A84C]/40" />
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              2026 Admissions Timeline
+              {c.eyebrow}
             </span>
             <div className="h-px w-6 bg-[#C9A84C]/40" />
           </div>
           <h2 className="mb-4 text-[clamp(1.5rem,4vw,2.5rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] max-w-2xl">
-            Plan Your{" "}
-            <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-              LNAT Journey
-            </span>
+            {rich(c.heading, {
+              hl: "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent",
+            })}
           </h2>
           <p className="max-w-2xl text-[13px] md:text-[14px] leading-relaxed text-slate-500">
-            A comprehensive schedule of critical milestones, registration
-            deadlines, and testing windows required for the elite university
-            admissions cycle. Missing a deadline can invalidate your entire
-            application.
+            {rich(c.intro)}
           </p>
         </m.div>
 
@@ -295,11 +177,11 @@ export default function LNATTimeline() {
 
             {/* Category Filters */}
             <div className="mb-8 flex flex-wrap items-center justify-center gap-2 px-4 md:mb-12 md:justify-start md:px-0">
-              {FILTERS.map((filter) => {
+              {[null, ...c.filters].map((filter, i) => {
                 const active = activeFilter === filter;
                 return (
                   <button
-                    key={filter}
+                    key={i}
                     onClick={() => setActiveFilter(filter)}
                     className={`rounded-full border px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] transition-all duration-300 ${
                       active
@@ -307,7 +189,7 @@ export default function LNATTimeline() {
                         : "border-black/[0.06] bg-white text-slate-500 hover:border-[#C9A84C]/40 hover:text-[#0D1B3E]"
                     }`}
                   >
-                    {filter}
+                    {filter ?? c.allFilterLabel}
                   </button>
                 );
               })}
@@ -322,7 +204,7 @@ export default function LNATTimeline() {
               <div className="-mx-4 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-4 pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-col md:gap-6 md:overflow-visible md:px-0 md:pb-0">
                 {filteredTimeline.map((item) => {
                   const expanded = expandedId === item.id;
-                  const Icon = item.icon;
+                  const Icon = ICONS[item.icon] ?? CalendarClock;
 
                   return (
                     <m.div
@@ -359,9 +241,9 @@ export default function LNATTimeline() {
                                   <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
                                     {item.month}
                                   </span>
-                                  {item.category.map((tag) => (
+                                  {item.categories.map((tag, i) => (
                                     <span
-                                      key={tag}
+                                      key={i}
                                       className="rounded-full bg-[#C9A84C]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.15em] text-[#C9A84C]"
                                     >
                                       {tag}
@@ -372,7 +254,7 @@ export default function LNATTimeline() {
                                   {item.title}
                                 </h3>
                                 <p className="text-[13px] leading-relaxed text-slate-500 md:text-[14px]">
-                                  {item.short}
+                                  {rich(item.summary)}
                                 </p>
                               </div>
 
@@ -415,8 +297,8 @@ export default function LNATTimeline() {
                               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
                                 <div className="lg:col-span-7">
                                   <p className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                                    <GraduationCap size={14} /> Student Action
-                                    Plan
+                                    <GraduationCap size={14} />{" "}
+                                    {c.actionPlanLabel}
                                   </p>
                                   <div className="space-y-3">
                                     {item.details.map((detail, idx) => (
@@ -426,7 +308,7 @@ export default function LNATTimeline() {
                                       >
                                         <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0D1B3E]/20" />
                                         <p className="text-[13px] leading-relaxed text-slate-600 md:text-[14px]">
-                                          {detail}
+                                          {rich(detail)}
                                         </p>
                                       </div>
                                     ))}
@@ -436,10 +318,10 @@ export default function LNATTimeline() {
                                 <div className="lg:col-span-5">
                                   <div className="h-full rounded-xl border border-[#C9A84C]/20 bg-[#C9A84C]/[0.04] p-5">
                                     <p className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                                      <AlertCircle size={14} /> Strategic Note
+                                      <AlertCircle size={14} /> {c.noteLabel}
                                     </p>
                                     <p className="text-[13px] leading-relaxed text-slate-600 md:text-[14px]">
-                                      {item.note}
+                                      {rich(item.note)}
                                     </p>
                                   </div>
                                 </div>
@@ -467,27 +349,25 @@ export default function LNATTimeline() {
                 </div>
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]/70">
-                    2026 Cycle Updates
+                    {c.updates.eyebrow}
                   </p>
                   <h3 className="mt-0.5 text-[16px] font-bold text-white md:text-[18px]">
-                    Critical Adjustments
+                    {c.updates.title}
                   </h3>
                 </div>
               </div>
               <p className="mb-6 text-[13px] leading-relaxed text-white/60">
-                The LNAT Consortium has finalized the testing windows. Ensure
-                your application remains valid by adhering to these hard
-                deadlines.
+                {rich(c.updates.intro)}
               </p>
               <div className="flex flex-col gap-3">
-                {updatesData.map((update) => (
+                {c.updates.items.map((update, i) => (
                   <div
-                    key={update.id}
+                    key={i}
                     className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm"
                   >
                     <div className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A84C]" />
                     <p className="text-[12px] leading-relaxed text-white/80 md:text-[13px]">
-                      {update.text}
+                      {rich(update)}
                     </p>
                   </div>
                 ))}
@@ -502,10 +382,10 @@ export default function LNATTimeline() {
                 </div>
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                    Admissions Notes
+                    {c.notes.eyebrow}
                   </p>
                   <h3 className="text-[16px] font-bold text-[#0D1B3E] md:text-[20px]">
-                    Understanding the UK Flow
+                    {c.notes.title}
                   </h3>
                 </div>
               </div>
@@ -513,63 +393,37 @@ export default function LNATTimeline() {
               <div className="space-y-4 md:space-y-5">
                 <div className="rounded-xl border border-black/[0.04] bg-[#FDFBF7] p-4 md:p-5">
                   <p className="text-[13px] leading-relaxed text-slate-600 md:text-[14px]">
-                    UCAS is not an entrance examination. It is the centralized
-                    university application platform used by students applying to
-                    UK undergraduate programs.
+                    {rich(c.notes.intro)}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
-                  <div className="rounded-xl border border-black/[0.04] p-4 md:p-5">
-                    <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                      UCAS Purpose
-                    </p>
-                    <ul className="space-y-2 text-[13px] text-slate-600 md:text-[14px]">
-                      <li className="flex gap-2">
-                        <span className="text-[#C9A84C]">•</span> Submit
-                        applications
-                      </li>
-                      <li className="flex gap-2">
-                        <span className="text-[#C9A84C]">•</span> Personal
-                        statement
-                      </li>
-                      <li className="flex gap-2">
-                        <span className="text-[#C9A84C]">•</span> Academic
-                        references
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="rounded-xl border border-black/[0.04] p-4 md:p-5">
-                    <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                      LNAT Purpose
-                    </p>
-                    <ul className="space-y-2 text-[13px] text-slate-600 md:text-[14px]">
-                      <li className="flex gap-2">
-                        <span className="text-[#C9A84C]">•</span> Critical
-                        reasoning
-                      </li>
-                      <li className="flex gap-2">
-                        <span className="text-[#C9A84C]">•</span> Reading
-                        comprehension
-                      </li>
-                      <li className="flex gap-2">
-                        <span className="text-[#C9A84C]">•</span> Argumentative
-                        essay
-                      </li>
-                    </ul>
-                  </div>
+                  {c.notes.purposes.map((purpose, i) => (
+                    <div
+                      key={i}
+                      className="rounded-xl border border-black/[0.04] p-4 md:p-5"
+                    >
+                      <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                        {purpose.title}
+                      </p>
+                      <ul className="space-y-2 text-[13px] text-slate-600 md:text-[14px]">
+                        {purpose.points.map((point, j) => (
+                          <li key={j} className="flex gap-2">
+                            <span className="text-[#C9A84C]">•</span>{" "}
+                            {rich(point)}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                 </div>
 
                 <div className="rounded-xl border border-[#8B1E1E]/20 bg-[#8B1E1E]/[0.04] p-4 md:p-5">
                   <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8B1E1E]">
-                    Important Clarification
+                    {c.notes.clarificationTitle}
                   </p>
                   <p className="text-[13px] leading-relaxed text-[#8B1E1E]/80 md:text-[14px]">
-                    For universities such as Oxford, UCL, LSE, and King’s
-                    College London, students must complete both the UCAS
-                    application and the LNAT examination. One does not replace
-                    the other.
+                    {rich(c.notes.clarification)}
                   </p>
                 </div>
               </div>

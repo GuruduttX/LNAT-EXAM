@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { motion, useInView, type Variants } from "framer-motion";
 import { MessageCircle, Mail, ArrowRight, Clock } from "lucide-react";
 import EnquiryPopupForm from "@/utils/EnquiryForm";
+import { rich } from "@/lib/pages/rich";
+import type { FaqContent } from "@/app/faq/content";
 
 // Design System: Framer Motion Variants
 const fadeUp: Variants = {
@@ -26,7 +28,8 @@ const stagger: Variants = {
   },
 };
 
-export default function FAQFinalCTA() {
+/** Rendered by /faq and /how-to-apply, each passing its own `finalCta` copy (same shape). */
+export default function FAQFinalCTA({ content }: { content: FaqContent["finalCta"] }) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
   const [isOpen, setIsOpen] = useState(false);
@@ -79,24 +82,20 @@ export default function FAQFinalCTA() {
                 variants={fadeUp}
                 className="mb-6 flex items-center justify-center -space-x-3"
               >
-                {[
-                  "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop&crop=faces",
-                  "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&h=100&fit=crop&crop=faces",
-                  "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&h=100&fit=crop&crop=faces",
-                ].map((src, i) => (
+                {content.avatars.map(({ src, alt }, i) => (
                   <div
                     key={i}
                     className="relative h-12 w-12 overflow-hidden rounded-full border-2 border-[#0D1B3E] bg-slate-200"
                   >
                     <img
                       src={src}
-                      alt="Advisor"
+                      alt={alt}
                       className="h-full w-full object-cover"
                     />
                   </div>
                 ))}
                 <div className="relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#0D1B3E] bg-[#C9A84C]/10 text-[10px] font-bold text-[#C9A84C] backdrop-blur-md">
-                  +4
+                  {content.avatarMore}
                 </div>
               </motion.div>
 
@@ -107,7 +106,7 @@ export default function FAQFinalCTA() {
               >
                 <div className="h-px w-6 bg-[#C9A84C]/40" />
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                  Still Have Questions?
+                  {content.eyebrow}
                 </p>
                 <div className="h-px w-6 bg-[#C9A84C]/40" />
               </motion.div>
@@ -117,19 +116,16 @@ export default function FAQFinalCTA() {
                 variants={fadeUp}
                 className="text-[clamp(1.5rem,4vw,2.8rem)] font-extrabold leading-tight tracking-tight text-white max-w-2xl"
               >
-                Get direct answers from our{" "}
-                <span className="bg-linear-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                  Admissions Experts
-                </span>
+                {rich(content.heading, {
+                  hl: "bg-linear-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent",
+                })}
               </motion.h2>
 
               <motion.p
                 variants={fadeUp}
                 className="mx-auto mt-5 max-w-xl text-[14px] leading-relaxed text-white/70"
               >
-                Stop guessing your way through the UK law school application
-                process. Speak directly with our advisors for personalized
-                strategies, LNAT prep guidance, and university shortlisting.
+                {rich(content.text)}
               </motion.p>
 
               {/* Buttons Layout */}
@@ -148,7 +144,7 @@ export default function FAQFinalCTA() {
                   }}
                 >
                   <Mail size={16} />
-                  Ask a Question
+                  {content.askLabel}
                   <ArrowRight
                     size={14}
                     className="transition-transform duration-200 group-hover:translate-x-1"
@@ -157,13 +153,13 @@ export default function FAQFinalCTA() {
 
                 {/* Secondary Action: WhatsApp (With Live Indicator) */}
                 <a
-                  href="https://wa.me/9479982443" // Replace with actual WhatsApp link
+                  href={content.whatsappHref}
                   target="_blank"
                   rel="noreferrer"
                   className="group relative flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/20 bg-white/8 px-7 py-4 text-[14px] font-bold text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/15 active:scale-[0.98] sm:w-auto"
                 >
                   <MessageCircle size={16} className="text-[#C9A84C]" />
-                  WhatsApp Chat
+                  {content.whatsappLabel}
                   {/* Live Online Indicator */}
                   <span className="absolute right-4 top-1/2 flex h-2 w-2 -translate-y-1/2 items-center justify-center sm:right-3 sm:-top-1 sm:translate-y-0">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span>
@@ -178,7 +174,7 @@ export default function FAQFinalCTA() {
                 className="mt-8 flex items-center justify-center gap-2 text-[11px] font-semibold text-white/40"
               >
                 <Clock size={14} className="text-[#C9A84C]" />
-                <span>Experts online — Average response time &lt; 2 hours</span>
+                <span>{content.responseNote}</span>
               </motion.div>
             </motion.div>
           </div>

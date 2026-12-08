@@ -4,6 +4,9 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import type { Variants } from "framer-motion";
 
+import type { TopicTemplateContent } from "@/app/topics/[slug]/content";
+import { rich } from "@/lib/pages/rich";
+
 // --- Design System Animation Variants ---
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 22 },
@@ -26,20 +29,18 @@ const stagger: Variants = {
 };
 
 interface TopicOverviewSectionProps {
+  content: TopicTemplateContent["overview"];
   intro: string;
 }
 
 export default function TopicOverviewSection({
+  content,
   intro,
 }: TopicOverviewSectionProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
 
-  const instructions = [
-    "Start with the featured guides if you want the strongest introduction to this topic.",
-    "Use the subtopics below to move into the exact area you want to understand better.",
-    "Open related university pages when you need entity-level detail, fit, and admissions context.",
-  ];
+  const instructions = content.steps;
 
   if (!intro) return null;
 
@@ -70,7 +71,7 @@ export default function TopicOverviewSection({
               <div className="mb-5 flex items-center gap-3">
                 <div className="h-px w-6 bg-[#C9A84C]/40" />
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                  Overview
+                  {content.eyebrow}
                 </p>
               </div>
               <div className="whitespace-pre-line text-[14px] leading-[1.8] text-slate-600 md:text-[15px]">
@@ -87,7 +88,7 @@ export default function TopicOverviewSection({
             <div className="mb-6 flex items-center gap-3">
               <div className="h-px w-6 bg-[#C9A84C]/40" />
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                Best Way To Use This Page
+                {content.guideEyebrow}
               </p>
             </div>
 
@@ -99,7 +100,7 @@ export default function TopicOverviewSection({
                     {index + 1}
                   </div>
                   <p className="text-[13px] leading-relaxed text-white/70 transition-colors group-hover:text-white">
-                    {item}
+                    {rich(item)}
                   </p>
                 </div>
               ))}

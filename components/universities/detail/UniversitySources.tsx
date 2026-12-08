@@ -9,6 +9,11 @@ import {
   Newspaper,
   Link2,
 } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
+
+const GOLD_GRADIENT =
+  "bg-linear-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 interface SourceReference {
   label: string;
@@ -20,6 +25,8 @@ interface UniversitySourcesProps {
   university: {
     sourceReferences?: SourceReference[];
   };
+  /** Shared template copy (app/universities/[slug]/content.ts). */
+  content: UniversityTemplateContent["sources"];
 }
 
 // Design System Variants
@@ -68,6 +75,7 @@ const safeHostname = (url: string) => {
 
 export default function UniversitySources({
   university,
+  content,
 }: UniversitySourcesProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -112,7 +120,7 @@ export default function UniversitySources({
           >
             <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
             <span className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-              Sources
+              {content.eyebrow}
             </span>
             <div className="h-px w-8 bg-[#C9A84C]/40" />
           </motion.div>
@@ -121,10 +129,7 @@ export default function UniversitySources({
             variants={fadeUp}
             className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] md:text-start"
           >
-            References &{" "}
-            <span className="bg-linear-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-              Source Material
-            </span>
+            {rich(content.heading, { hl: GOLD_GRADIENT })}
           </motion.h2>
 
           {/* Type filter pills — only when there is more than one type */}
@@ -154,7 +159,7 @@ export default function UniversitySources({
                     }`}
                   >
                     {type !== "all" && getSourceIcon(type)}
-                    {type}
+                    {type === "all" ? content.allLabel : type}
                     <span
                       className={`rounded-full px-1.5 text-[10px] ${
                         isActive
@@ -181,19 +186,19 @@ export default function UniversitySources({
           {/* Column headers — desktop only */}
           <div className="hidden bg-[#0D1B3E] px-6 py-3.5 md:grid md:grid-cols-[56px_150px_minmax(0,1fr)_220px_56px] md:items-center md:gap-4">
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-              #
+              {content.numberColumn}
             </span>
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              Type
+              {content.typeColumn}
             </span>
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">
-              Source
+              {content.sourceColumn}
             </span>
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-              Domain
+              {content.domainColumn}
             </span>
             <span className="text-right text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-              Visit
+              {content.visitColumn}
             </span>
           </div>
 
@@ -262,12 +267,18 @@ export default function UniversitySources({
           {/* Footer bar */}
           <div className="flex items-center justify-between border-t border-black/5 bg-[#FDFBF7] px-4 py-3 md:px-6">
             <p className="text-[11px] font-medium text-slate-400">
-              {visibleSources.length} of {sources.length} source
-              {sources.length === 1 ? "" : "s"}
-              {filter !== "all" ? ` · filtered by ${filter}` : ""}
+              {(sources.length === 1
+                ? content.countSingular
+                : content.countPlural
+              )
+                .replace("{shown}", () => String(visibleSources.length))
+                .replace("{total}", () => String(sources.length))}
+              {filter !== "all"
+                ? ` ${content.filteredBy.replace("{type}", () => filter)}`
+                : ""}
             </p>
             <p className="text-[11px] font-medium text-slate-400">
-              Links open in a new tab
+              {content.newTabNote}
             </p>
           </div>
         </motion.div>

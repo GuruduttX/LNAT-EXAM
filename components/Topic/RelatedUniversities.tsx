@@ -13,6 +13,12 @@ import {
   Trophy,
 } from "lucide-react";
 
+import type { TopicTemplateContent } from "@/app/topics/[slug]/content";
+import { rich } from "@/lib/pages/rich";
+
+const HL =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
+
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 20 },
   visible: (delay: number = 0) => ({
@@ -75,8 +81,10 @@ function getRequirementTone(value?: string) {
 }
 
 export default function RelatedUniversities({
+  content,
   universities,
 }: {
+  content: TopicTemplateContent["relatedUniversities"];
   universities?: IRelatedUniversity[];
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -110,22 +118,18 @@ export default function RelatedUniversities({
           className="mb-8 flex flex-col gap-4 text-center lg:flex-row lg:items-end lg:justify-between lg:text-left"
         >
           <div className="mx-auto max-w-3xl lg:mx-0">
-            <SectionLabel text="Related Universities" />
+            <SectionLabel text={content.eyebrow} />
             <h2 className="text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E]">
-              Compare relevant{" "}
-              <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                university guides
-              </span>
+              {rich(content.heading, { hl: HL })}
             </h2>
             <p className="mt-3 text-[13px] leading-relaxed text-slate-500 sm:text-sm">
-              Use these cards to quickly scan fit, LNAT context, and ranking
-              signals before opening the full university profile.
+              {rich(content.text)}
             </p>
           </div>
 
           <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-black/[0.07] bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 shadow-sm lg:mx-0">
             <GraduationCap className="h-3.5 w-3.5 text-[#C9A84C]" />
-            {universities.length} linked
+            {content.countLabel.replace("{count}", String(universities.length))}
           </div>
         </motion.div>
 
@@ -170,7 +174,7 @@ export default function RelatedUniversities({
 
                   <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0D1B3E]/75 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#E8C96A] backdrop-blur-sm">
                     <Building2 className="h-3 w-3" />
-                    University
+                    {content.cardBadge}
                   </div>
 
                   {location ? (
@@ -196,10 +200,10 @@ export default function RelatedUniversities({
                     <div className="rounded-2xl border border-black/[0.06] bg-[#FDFBF7] p-3">
                       <Trophy className="h-4 w-4 text-[#C9A84C]" />
                       <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                        Ranking
+                        {content.rankingLabel}
                       </p>
                       <p className="mt-1 line-clamp-1 text-[12px] font-bold text-[#0D1B3E]">
-                        {ranking || "Check profile"}
+                        {ranking || content.missingValue}
                       </p>
                     </div>
 
@@ -210,10 +214,10 @@ export default function RelatedUniversities({
                     >
                       <ShieldCheck className="h-4 w-4" />
                       <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.12em] opacity-70">
-                        LNAT
+                        {content.lnatLabel}
                       </p>
                       <p className="mt-1 line-clamp-1 text-[12px] font-bold">
-                        {university.lnatRequirement || "Check profile"}
+                        {university.lnatRequirement || content.missingValue}
                       </p>
                     </div>
                   </div>
@@ -222,7 +226,7 @@ export default function RelatedUniversities({
                     href={`/universities/${university.slug}`}
                     className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-[#0D1B3E] px-4 py-3 text-[13px] font-bold text-white transition-all hover:bg-[#162447] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]"
                   >
-                    View University Page
+                    {content.buttonLabel}
                     <ArrowRight className="h-4 w-4 text-[#C9A84C] transition-transform group-hover:translate-x-1" />
                   </Link>
                 </div>

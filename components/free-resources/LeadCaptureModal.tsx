@@ -5,6 +5,8 @@ import { useState } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { X, Lock } from "lucide-react";
 import { submitEnquiry } from "@/lib/submitEnquiry";
+import type { FreeResourcesContent } from "@/app/free-resources/content";
+import { rich } from "@/lib/pages/rich";
 
 // Import the IResource interface you defined in ResourcesClient
 import { IResource } from "./ResourcesClient";
@@ -13,6 +15,7 @@ interface LeadCaptureModalProps {
   isOpen: boolean;
   onClose: () => void;
   resource: IResource | null;
+  content: FreeResourcesContent["leadModal"];
 }
 
 const modalBackdrop: Variants = {
@@ -34,6 +37,7 @@ export default function LeadCaptureModal({
   isOpen,
   onClose,
   resource,
+  content,
 }: LeadCaptureModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -90,7 +94,7 @@ export default function LeadCaptureModal({
         downloadSucceeded = true;
       } catch (error) {
         console.error("Resource download failed:", error);
-        setSubmitError("Unable to prepare the download. Please try again.");
+        setSubmitError(content.downloadError);
       } finally {
         if (linkWasAttached) {
           document.body.removeChild(downloadLink);
@@ -103,7 +107,7 @@ export default function LeadCaptureModal({
     }
 
     if (!resource.fileUrl) {
-      setSubmitError("This resource file is currently unavailable.");
+      setSubmitError(content.unavailableError);
       return;
     }
 
@@ -151,16 +155,15 @@ export default function LeadCaptureModal({
               </div>
 
               <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                Secure Access
+                {content.eyebrow}
               </span>
 
               <h3 className="mb-2 text-[20px] font-bold leading-tight text-white md:text-[24px]">
-                Unlock {resource.title}
+                {content.title.split("{title}").join(resource.title)}
               </h3>
 
               <p className="mx-auto max-w-sm text-[13px] leading-relaxed text-white/60">
-                Provide your details to receive instant access to this curated
-                resource directly to your inbox.
+                {rich(content.text)}
               </p>
             </div>
 
@@ -173,14 +176,14 @@ export default function LeadCaptureModal({
                     htmlFor="name"
                     className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500"
                   >
-                    Full Name *
+                    {content.nameLabel}
                   </label>
                   <input
                     type="text"
                     id="name"
                     name="name"
                     required
-                    placeholder="e.g. John Doe"
+                    placeholder={content.namePlaceholder}
                     className="w-full rounded-xl border border-black/[0.07] bg-[#F7F3EC] px-4 py-3.5 text-[13px] text-[#0D1B3E] outline-none transition-all duration-300 focus:border-[#C9A84C]/50 focus:bg-white focus:shadow-[0_4px_20px_rgba(201,168,76,0.1)] placeholder:text-slate-400"
                   />
                 </div>
@@ -191,14 +194,14 @@ export default function LeadCaptureModal({
                     htmlFor="email"
                     className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500"
                   >
-                    Email Address *
+                    {content.emailLabel}
                   </label>
                   <input
                     type="email"
                     id="email"
                     name="email"
                     required
-                    placeholder="john@example.com"
+                    placeholder={content.emailPlaceholder}
                     className="w-full rounded-xl border border-black/[0.07] bg-[#F7F3EC] px-4 py-3.5 text-[13px] text-[#0D1B3E] outline-none transition-all duration-300 focus:border-[#C9A84C]/50 focus:bg-white focus:shadow-[0_4px_20px_rgba(201,168,76,0.1)] placeholder:text-slate-400"
                   />
                 </div>
@@ -209,13 +212,13 @@ export default function LeadCaptureModal({
                     htmlFor="phone"
                     className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500"
                   >
-                    Phone Number
+                    {content.phoneLabel}
                   </label>
                   <input
                     type="tel"
                     id="phone"
                     name="phone"
-                    placeholder="+91 XXXXX XXXXX"
+                    placeholder={content.phonePlaceholder}
                     className="w-full rounded-xl border border-black/[0.07] bg-[#F7F3EC] px-4 py-3.5 text-[13px] text-[#0D1B3E] outline-none transition-all duration-300 focus:border-[#C9A84C]/50 focus:bg-white focus:shadow-[0_4px_20px_rgba(201,168,76,0.1)] placeholder:text-slate-400"
                   />
                 </div>
@@ -238,11 +241,11 @@ export default function LeadCaptureModal({
                   boxShadow: "0 4px 20px rgba(201,168,76,0.45)",
                 }}
               >
-                {isSubmitting ? "Preparing Download..." : "Request Access"}
+                {isSubmitting ? content.submittingLabel : content.submitLabel}
               </button>
 
               <p className="mt-4 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-                Your information is securely encrypted.
+                {content.note}
               </p>
             </form>
           </motion.div>

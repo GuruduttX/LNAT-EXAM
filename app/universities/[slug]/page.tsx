@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import {
@@ -22,6 +23,13 @@ import UniversityTrustSignals from "@/components/universities/detail/UniversityT
 import UniversityRelatedLinks from "@/components/universities/detail/UniversityRelatedLinks";
 import { createUniversityPageSchema } from "@/lib/universityPageSchema";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { isPlainObject } from "@/lib/pages/content";
+import { getPageContent } from "@/lib/pages/getPageContent";
+import { plain } from "@/lib/pages/rich";
+import {
+  UNIVERSITY_TEMPLATE_PAGE,
+  type UniversityTemplateContent,
+} from "./content";
 
 interface PageProps {
   params: Promise<{
@@ -35,36 +43,70 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: PageProps) {
+/**
+ * The template copy (./content.ts, editable through the CMS) with this
+ * university's {name}, {shortName} and {city} placeholders filled in. Per-item
+ * placeholders ({value}, {n}, {count}, ...) are left for the components.
+ */
+function forUniversity(
+  t: UniversityTemplateContent,
+  university: Pick<IUniversity, "name" | "shortName" | "city" | "location">,
+): UniversityTemplateContent {
+  const values: Record<string, string> = {
+    name: university.name,
+    shortName: university.shortName || university.name,
+    city: university.city || university.location || t.cityLife.cityFallback,
+  };
+  const walk = (v: unknown): unknown => {
+    if (typeof v === "string")
+      return v.replace(
+        /(?<!\{)\{(\w+)\}(?!\})/g,
+        (m, k: string) => values[k] ?? m,
+      );
+    if (Array.isArray(v)) return v.map(walk);
+    if (isPlainObject(v))
+      return Object.fromEntries(
+        Object.entries(v).map(([k, x]) => [k, walk(x)]),
+      );
+    return v;
+  };
+  return walk(t) as UniversityTemplateContent;
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const university = await getUniversityBySlug(slug);
+  const [university, template] = await Promise.all([
+    getUniversityBySlug(slug),
+    getPageContent(UNIVERSITY_TEMPLATE_PAGE),
+  ]);
   const canonicalUrl = `${getSiteUrl()}/universities/${slug}`;
 
   if (!university) {
     return {
-      title: "University Not Found | LNAT Exam India",
+      title: plain(template.meta.notFoundTitle),
     };
   }
 
+  const t = forUniversity(template, university);
+
   return {
-    title:
-      university.metaTitle || `${university.name} LNAT Guide | LNAT Exam India`,
+    title: university.metaTitle || plain(t.meta.title),
     description:
       university.metaDescription ||
       university.shortDescription ||
-      `Explore LNAT admissions, student life, and application guidance for ${university.name}.`,
+      plain(t.meta.description),
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
       type: "article",
-      title:
-        university.metaTitle ||
-        `${university.name} LNAT Guide | LNAT Exam India`,
+      title: university.metaTitle || plain(t.meta.title),
       description:
         university.metaDescription ||
         university.shortDescription ||
-        `Explore LNAT admissions, student life, and application guidance for ${university.name}.`,
+        plain(t.meta.description),
       images: [
         university.hero?.carouselImages?.[0]?.url ||
           university.cardImage?.url ||
@@ -110,14 +152,28 @@ export default async function UniversityDetailPage({ params }: PageProps) {
   const university = JSON.parse(
     JSON.stringify(universityDocument),
   ) as IUniversity;
-  const structuredData = createUniversityPageSchema(university);
+  const t = forUniversity(
+    await getPageContent(UNIVERSITY_TEMPLATE_PAGE),
+    university,
+  );
+  const structuredData = createUniversityPageSchema(university, {
+    homeLabel: plain(t.breadcrumb.homeLabel),
+    homeHref: t.breadcrumb.homeHref,
+    universitiesLabel: plain(t.breadcrumb.universitiesLabel),
+    universitiesHref: t.breadcrumb.universitiesHref,
+    pageName: plain(t.schema.pageName),
+  });
   return (
     <main className="min-h-screen w-full max-w-full overflow-x-clip bg-[#fbfaf7] text-[#0e1b2a]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <UniversityHero university={university} />
+      <UniversityHero
+        university={university}
+        content={t.hero}
+        breadcrumb={t.breadcrumb}
+      />
       {/* <section className="border-y border-[#e3ddd1] bg-white/70">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-6 py-10 md:grid-cols-2 xl:grid-cols-5">
           <StatCard
@@ -155,6 +211,7 @@ export default async function UniversityDetailPage({ params }: PageProps) {
           tuitionFee: university.tuitionFee,
           acceptanceRate: university.acceptanceRate,
         }}
+        content={t.quickFacts}
       />
       <UniversityDirectAnswers
         university={{
@@ -162,21 +219,19 @@ export default async function UniversityDetailPage({ params }: PageProps) {
           lnatRequirement: university.lnatRequirement,
           directAnswers: university.directAnswers,
         }}
+        content={t.directAnswers}
       />
-      <Section
-        eyebrow="Quick Answer"
-        title={`Why study at ${university.name}?`}
-      >
+      <Section eyebrow={t.quickAnswer.eyebrow} title={t.quickAnswer.heading}>
         <div className="max-w-4xl">
           <p className="text-lg leading-8 text-slate-700 text-center md:text-start">
             {university.excerpt40to60 ||
               university.shortDescription ||
-              `${university.name} offers a strong academic environment, a credible law-school reputation, and a distinctive student experience for ambitious law applicants.`}
+              t.quickAnswer.fallback}
           </p>
         </div>
       </Section>
 
-      <UniversityOverview university={university} />
+      <UniversityOverview university={university} content={t.overview} />
 
       <UniversityWhyChoose
         university={{
@@ -184,6 +239,7 @@ export default async function UniversityDetailPage({ params }: PageProps) {
           shortName: university.shortName,
           whyChooseThisUniversity: university.whyChooseThisUniversity,
         }}
+        content={t.whyChoose}
       />
 
       <UniversityAcademicStrengths
@@ -191,6 +247,7 @@ export default async function UniversityDetailPage({ params }: PageProps) {
           name: university.name,
           strengths: university.strengths,
         }}
+        content={t.academicStrengths}
       />
 
       <UniversityCityLife
@@ -202,6 +259,7 @@ export default async function UniversityDetailPage({ params }: PageProps) {
             cityLifeImages: university.gallery?.cityLifeImages,
           },
         }}
+        content={t.cityLife}
       />
 
       <UniversityStudentExperience
@@ -213,6 +271,7 @@ export default async function UniversityDetailPage({ params }: PageProps) {
             academicImages: university.gallery?.academicImages,
           },
         }}
+        content={t.studentExperience}
       />
 
       <UniversityAdmissions
@@ -222,6 +281,7 @@ export default async function UniversityDetailPage({ params }: PageProps) {
           applicationDeadline: university.applicationDeadline,
           admissions: university.admissions,
         }}
+        content={t.admissions}
       />
 
       <UniversityCareers
@@ -230,6 +290,7 @@ export default async function UniversityDetailPage({ params }: PageProps) {
           famousAlumni: university.famousAlumni,
           notableAlumni: university.notableAlumni,
         }}
+        content={t.careers}
       />
 
       <UniversityTrustSignals
@@ -240,14 +301,21 @@ export default async function UniversityDetailPage({ params }: PageProps) {
           notableAlumni: university.notableAlumni,
           testimonials: university.testimonials,
         }}
+        content={t.trustSignals}
       />
 
-      <FAQSection faqItems={university.faqs} />
+      <FAQSection
+        faqItems={university.faqs}
+        eyebrow={t.faq.eyebrow}
+        heading={t.faq.heading}
+        highlightedHeading={t.faq.highlightedHeading}
+      />
 
       <UniversitySources
         university={{
           sourceReferences: university.sourceReferences,
         }}
+        content={t.sources}
       />
 
       <UniversityRelatedLinks
@@ -257,6 +325,7 @@ export default async function UniversityDetailPage({ params }: PageProps) {
           relatedUniversities: university.relatedUniversities,
           comparisonLinks: university.comparisonLinks,
         }}
+        content={t.relatedLinks}
       />
 
       <UniversityFinalCTA
@@ -264,6 +333,7 @@ export default async function UniversityDetailPage({ params }: PageProps) {
           name: university.name,
           shortName: university.shortName,
         }}
+        content={t.cta}
       />
     </main>
   );

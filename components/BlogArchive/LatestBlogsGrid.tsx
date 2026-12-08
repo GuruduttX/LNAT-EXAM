@@ -5,9 +5,13 @@ import { BookOpen, Clock, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { IBlog } from "@/types/backend.types";
+import type { BlogIndexContent } from "@/app/blog/content";
+
+type LatestContent = BlogIndexContent["latest"];
 
 interface LatestBlogsGridProps {
   latestBlogs?: IBlog[];
+  content: LatestContent;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -35,6 +39,7 @@ const fadeUp: Variants = {
 // ─────────────────────────────────────────────────────────────
 export default function LatestBlogsGrid({
   latestBlogs = [],
+  content,
 }: LatestBlogsGridProps) {
   if (!latestBlogs || latestBlogs.length === 0) return null;
 
@@ -60,16 +65,14 @@ export default function LatestBlogsGrid({
             <div className="mb-3 flex items-center gap-2">
               <div className="h-1.5 w-1.5 rounded-full bg-[#C9A84C]" />
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#C9A84C]">
-                More To Read
+                {content.eyebrow}
               </span>
             </div>
             <h2 className="mb-4 text-[clamp(1.5rem,3.5vw,2.2rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E]">
-              Recent guides and useful reads
+              {content.heading}
             </h2>
             <p className="max-w-xl text-[14px] leading-relaxed text-slate-500 md:text-[15px]">
-              Keep exploring with newer guides on preparation tactics,
-              deadlines, application strategy, and university-specific
-              questions.
+              {content.intro}
             </p>
           </div>
 
@@ -81,10 +84,10 @@ export default function LatestBlogsGrid({
               </div>
               <div>
                 <p className="text-[13px] font-bold text-[#0D1B3E]">
-                  Best used with
+                  {content.badgeTitle}
                 </p>
                 <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                  Topic Hubs & Resources
+                  {content.badgeText}
                 </p>
               </div>
             </div>
@@ -101,7 +104,7 @@ export default function LatestBlogsGrid({
         >
           {latestBlogs.map((blog) => (
             <motion.div key={blog.slug} variants={fadeUp}>
-              <BlogCard blog={blog} />
+              <BlogCard blog={blog} content={content} />
             </motion.div>
           ))}
         </motion.div>
@@ -114,12 +117,12 @@ export default function LatestBlogsGrid({
 // Sub-component: BlogCard
 // (Identical to the one in BlogArchiveGrid for perfect consistency)
 // ─────────────────────────────────────────────────────────────
-function BlogCard({ blog }: { blog: IBlog }) {
+function BlogCard({ blog, content }: { blog: IBlog; content: LatestContent }) {
   const imageUrl = blog.heroImage?.url || blog.featuredImage || blog.image;
 
   // Date Formatter helper
   const formatDate = (dateString?: string | Date) => {
-    if (!dateString) return "Recently updated";
+    if (!dateString) return content.noDateLabel;
 
     try {
       return new Date(dateString).toLocaleDateString("en-GB", {
@@ -149,7 +152,7 @@ function BlogCard({ blog }: { blog: IBlog }) {
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-tr from-[#0A1628] to-[#162447]">
-            <span className="text-[40px] font-serif text-white/10">LNAT</span>
+            <span className="text-[40px] font-serif text-white/10">{content.imagePlaceholder}</span>
           </div>
         )}
 
@@ -169,7 +172,7 @@ function BlogCard({ blog }: { blog: IBlog }) {
           <span className="h-1 w-1 rounded-full bg-[#C9A84C]/50" />
           <span className="flex items-center gap-1.5 uppercase">
             <Clock size={12} className="text-[#C9A84C]" />
-            {blog.readTime} min read
+            {blog.readTime} {content.readTimeSuffix}
           </span>
         </div>
 
@@ -190,7 +193,7 @@ function BlogCard({ blog }: { blog: IBlog }) {
           href={`/blog/${blog.slug}`}
           className="mt-auto inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0D1B3E] transition-colors group-hover:text-[#C9A84C]"
         >
-          Read Article
+          {content.readMoreLabel}
           <ChevronRight
             size={14}
             className="transition-transform group-hover:translate-x-1"

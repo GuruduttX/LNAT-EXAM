@@ -6,6 +6,11 @@ import { getBlogBySlug, getPublishedBlogSlugs } from "@/services/blogService";
 import { IBlog } from "@/types/backend.types";
 import { createBreadcrumbSchema } from "@/lib/breadcrumbSchema";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getPageContent } from "@/lib/pages/getPageContent";
+import { plain } from "@/lib/pages/rich";
+import { BLOG_POST_TEMPLATE_PAGE } from "./content";
+
+/* The post is the CMS "blog" type; the copy every post page shares is ./content.ts (CMS "page" id "blog-post-template"). */
 
 interface BlogDetailsPageProps {
   params: Promise<{
@@ -83,8 +88,9 @@ export async function generateMetadata({ params }: BlogDetailsPageProps) {
   const siteUrl = getSiteUrl();
 
   if (!blogDocument) {
+    const c = await getPageContent(BLOG_POST_TEMPLATE_PAGE);
     return {
-      title: "Blog Not Found | LNAT Exam India",
+      title: plain(c.meta.notFoundTitle),
     };
   }
 
@@ -133,7 +139,10 @@ export default async function BlogDetailsPage({
   params,
 }: BlogDetailsPageProps) {
   const { slug } = await params;
-  const blogDocument = await getBlogBySlug(slug);
+  const [blogDocument, c] = await Promise.all([
+    getBlogBySlug(slug),
+    getPageContent(BLOG_POST_TEMPLATE_PAGE),
+  ]);
 
   if (!blogDocument) {
     notFound();
@@ -155,11 +164,11 @@ export default async function BlogDetailsPage({
   const displayPublishedAt = formatDate(blog.publishedAt);
   const breadcrumbItems = [
     {
-      label: "Home",
+      label: plain(c.breadcrumb.home),
       href: "/",
     },
     {
-      label: "Blog",
+      label: plain(c.breadcrumb.blog),
       href: "/blog",
     },
     ...(blog.primaryCategorySlug
@@ -249,11 +258,13 @@ export default async function BlogDetailsPage({
         breadcrumbItems={breadcrumbItems}
         displayPublishedAt={displayPublishedAt}
         displayUpdatedAt={displayUpdatedAt}
+        content={c}
       />
       <BlogContentLayout
         blog={{ ...blog, content: enhancedContent }}
         tocItems={tocItems}
         displayUpdatedAt={displayUpdatedAt}
+        content={c}
       />
     </main>
   );

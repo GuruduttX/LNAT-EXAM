@@ -15,10 +15,13 @@ import {
   GraduationCap,
   Clock,
 } from "lucide-react";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
 
 // Simplified type for the component props
 interface UniversityOverviewProps {
   university: any; // Replace with your exact Mongoose Schema Type
+  /** Shared template copy (app/universities/[slug]/content.ts). */
+  content: UniversityTemplateContent["overview"];
 }
 
 // Design System Variants
@@ -48,6 +51,7 @@ const modalContent: Variants = {
 
 export default function UniversityOverview({
   university,
+  content,
 }: UniversityOverviewProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
@@ -84,12 +88,12 @@ export default function UniversityOverview({
           <div className="mb-3 flex items-center justify-center gap-2 md:justify-start">
             <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
             <span className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-              Overview
+              {content.eyebrow}
             </span>
             <div className="h-px w-8 bg-[#C9A84C]/40" />
           </div>
           <h2 className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] md:text-start">
-            University Profile
+            {content.heading}
           </h2>
         </motion.div>
 
@@ -119,7 +123,7 @@ export default function UniversityOverview({
                 onClick={() => setIsModalOpen(true)}
                 className="group inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-[13px] font-bold text-[#0D1B3E] shadow-sm transition-all duration-300 hover:shadow-md hover:text-[#C9A84C] border border-black/[0.07]"
               >
-                Read full overview
+                {content.readMoreLabel}
                 <ArrowRight
                   size={14}
                   className="transition-transform duration-200 group-hover:translate-x-1"
@@ -139,7 +143,7 @@ export default function UniversityOverview({
             <div className="flex items-center gap-2 border-b border-black/[0.05] bg-[#0D1B3E]/[0.03] px-5 py-4">
               <div className="h-[14px] w-[3px] rounded-full bg-[#0D1B3E]" />
               <h3 className="text-[13px] font-bold uppercase tracking-[0.12em] text-[#0D1B3E]">
-                Key Facts
+                {content.keyFactsHeading}
               </h3>
             </div>
 
@@ -148,7 +152,7 @@ export default function UniversityOverview({
               <div className="flex items-start justify-between gap-4 border-b border-black/[0.05] py-3 first:pt-0">
                 <div className="flex items-center gap-2 text-[13px] font-bold text-slate-500">
                   <MapPin size={14} className="text-[#C9A84C]" />
-                  Location
+                  {content.locationLabel}
                 </div>
                 <div className="text-right text-[13px] font-medium text-[#0D1B3E] max-w-[60%]">
                   {university.locationLabel ||
@@ -159,7 +163,7 @@ export default function UniversityOverview({
               <div className="flex items-start justify-between gap-4 border-b border-black/[0.05] py-3">
                 <div className="flex items-center gap-2 text-[13px] font-bold text-slate-500">
                   <GraduationCap size={14} className="text-[#C9A84C]" />
-                  LNAT Required
+                  {content.lnatLabel}
                 </div>
                 <div className="text-right text-[13px] font-bold text-[#C9A84C]">
                   {university.lnatRequirement}
@@ -169,17 +173,17 @@ export default function UniversityOverview({
               <div className="flex items-start justify-between gap-4 border-b border-black/[0.05] py-3">
                 <div className="flex items-center gap-2 text-[13px] font-bold text-slate-500">
                   <Clock size={14} className="text-[#C9A84C]" />
-                  Duration
+                  {content.durationLabel}
                 </div>
                 <div className="text-right text-[13px] font-medium text-[#0D1B3E]">
-                  {university.courseDuration || "Check official page"}
+                  {university.courseDuration || content.durationFallback}
                 </div>
               </div>
 
               <div className="flex items-start justify-between gap-4 py-3 pb-1">
                 <div className="flex items-center gap-2 text-[13px] font-bold text-slate-500">
                   <Globe2 size={14} className="text-[#C9A84C]" />
-                  Website
+                  {content.websiteLabel}
                 </div>
                 <div className="text-right text-[13px] font-medium">
                   {university.officialWebsite ? (
@@ -189,10 +193,12 @@ export default function UniversityOverview({
                       rel="noreferrer"
                       className="font-bold text-[#0D1B3E] transition-colors hover:text-[#C9A84C] underline decoration-[#C9A84C]/40 underline-offset-4"
                     >
-                      Visit site
+                      {content.websiteLinkLabel}
                     </a>
                   ) : (
-                    <span className="text-slate-400">Not added</span>
+                    <span className="text-slate-400">
+                      {content.websiteMissing}
+                    </span>
                   )}
                 </div>
               </div>
@@ -229,7 +235,7 @@ export default function UniversityOverview({
               <div className="flex items-center justify-between border-b border-black/[0.07] px-6 py-5">
                 <div>
                   <h3 className="text-[18px] font-bold text-[#0D1B3E]">
-                    University Overview
+                    {content.modalHeading}
                   </h3>
                   <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] mt-1">
                     {university.name}
@@ -257,7 +263,7 @@ export default function UniversityOverview({
                   onClick={() => setIsModalOpen(false)}
                   className="rounded-xl bg-[#0D1B3E] px-6 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#162447]"
                 >
-                  Close overview
+                  {content.closeLabel}
                 </button>
               </div>
             </motion.div>

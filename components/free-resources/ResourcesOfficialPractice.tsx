@@ -11,19 +11,19 @@ import {
 
 import LeadCaptureModal from "./LeadCaptureModal";
 import type { IResource } from "./ResourcesClient";
-
-const officialItems = [
-  "Official practice papers: full Section A practice from the LNAT Consortium.",
-  "Sample Section B essays: official prompts and example responses.",
-  "Familiarisation tour: the real Pearson VUE interface.",
-];
+import type { FreeResourcesContent } from "@/app/free-resources/content";
+import { rich } from "@/lib/pages/rich";
 
 interface ResourcesOfficialPracticeProps {
   resources: IResource[];
+  content: FreeResourcesContent["official"];
+  modalContent: FreeResourcesContent["leadModal"];
 }
 
 export default function ResourcesOfficialPractice({
   resources,
+  content,
+  modalContent,
 }: ResourcesOfficialPracticeProps) {
   const [selectedResource, setSelectedResource] = useState<IResource | null>(
     null,
@@ -41,30 +41,30 @@ export default function ResourcesOfficialPractice({
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                Official LNAT practice
+                {content.eyebrow}
               </p>
               <h2 className="mt-1 text-xl font-extrabold text-[#0D1B3E]">
-                Start with official material
+                {content.heading}
               </h2>
             </div>
           </div>
 
           <div className="mt-6 space-y-3">
-            {officialItems.map((item) => (
-              <div key={item} className="flex gap-3 rounded-2xl bg-white p-4">
+            {content.items.map((item, i) => (
+              <div key={i} className="flex gap-3 rounded-2xl bg-white p-4">
                 <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A84C]" />
-                <p className="text-[13px] leading-6 text-slate-600">{item}</p>
+                <p className="text-[13px] leading-6 text-slate-600">{rich(item)}</p>
               </div>
             ))}
           </div>
 
           <a
-            href="https://lnat.ac.uk/"
+            href={content.linkHref}
             target="_blank"
             rel="noreferrer"
             className="group mt-6 inline-flex items-center gap-2 text-[13px] font-bold text-[#8B6914]"
           >
-            Visit official LNAT practice materials
+            {content.linkLabel}
             <ExternalLink
               size={14}
               className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -72,8 +72,7 @@ export default function ResourcesOfficialPractice({
           </a>
 
           <p className="mt-4 text-[12px] leading-6 text-slate-500">
-            Always start with official material and link to lnat.ac.uk. We do
-            not republish copyrighted LNAT papers.
+            {rich(content.note)}
           </p>
         </article>
 
@@ -84,10 +83,10 @@ export default function ResourcesOfficialPractice({
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                LNAT Exam India guides
+                {content.guidesEyebrow}
               </p>
               <h2 className="mt-1 text-xl font-extrabold">
-                Use free guides with a plan
+                {content.guidesHeading}
               </h2>
             </div>
           </div>
@@ -111,15 +110,14 @@ export default function ResourcesOfficialPractice({
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#C9A84C]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#C9A84C]">
                     <Lock size={11} />
-                    Access
+                    {content.accessLabel}
                   </span>
                 </button>
               ))
             ) : (
               <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-5">
                 <p className="text-[13px] leading-6 text-white/60">
-                  Published resources from the CMS will appear here once they
-                  are available.
+                  {rich(content.emptyText)}
                 </p>
               </div>
             )}
@@ -130,7 +128,7 @@ export default function ResourcesOfficialPractice({
                 className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 transition-colors hover:bg-white/[0.07]"
               >
                 <span className="text-[13px] font-semibold text-white/80">
-                  Browse the full resource library
+                  {content.libraryLinkLabel}
                 </span>
                 <ArrowRight
                   size={14}
@@ -146,6 +144,7 @@ export default function ResourcesOfficialPractice({
         isOpen={!!selectedResource}
         onClose={() => setSelectedResource(null)}
         resource={selectedResource}
+        content={modalContent}
       />
     </>
   );

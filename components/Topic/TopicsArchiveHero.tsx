@@ -4,8 +4,14 @@ import { motion, type Variants } from "framer-motion";
 import { BookOpenCheck, Layers3, LibraryBig } from "lucide-react";
 
 import Breadcrumbs from "@/components/shared/Breadcrumbs";
+import type { TopicsIndexContent } from "@/app/topics/content";
+import { rich } from "@/lib/pages/rich";
+
+const HL =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 interface TopicsArchiveHeroProps {
+  content: TopicsIndexContent["hero"];
   totalHubs: number;
   totalSubtopics: number;
   totalLinkedContent: number;
@@ -27,22 +33,20 @@ const fadeUp: Variants = {
 const summaryItems = [
   {
     key: "hubs",
-    label: "Published Hubs",
     icon: LibraryBig,
   },
   {
     key: "subtopics",
-    label: "Focused Subtopics",
     icon: Layers3,
   },
   {
     key: "content",
-    label: "Linked Entries",
     icon: BookOpenCheck,
   },
 ] as const;
 
 export default function TopicsArchiveHero({
+  content,
   totalHubs,
   totalSubtopics,
   totalLinkedContent,
@@ -71,8 +75,8 @@ export default function TopicsArchiveHero({
       <div className="relative z-10 mx-auto max-w-[1280px]">
         <Breadcrumbs
           items={[
-            { label: "Home", href: "/" },
-            { label: "Topics", href: "/topics" },
+            { label: content.breadcrumbs.home, href: "/" },
+            { label: content.breadcrumbs.current, href: "/topics" },
           ]}
           className="mb-7"
         />
@@ -87,35 +91,27 @@ export default function TopicsArchiveHero({
             <div className="mb-4 flex items-center gap-3">
               <div className="h-px w-8 bg-[#C9A84C]/50" />
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#C9A84C]">
-                LNAT Knowledge Map
+                {content.eyebrow}
               </p>
             </div>
 
             <h1 className="max-w-4xl text-[clamp(1.9rem,4.8vw,3.8rem)] font-extrabold leading-[1.08] tracking-tight text-[#0D1B3E]">
-              LNAT Topics: Everything About the{" "}
-              <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                Exam, in One Place
-              </span>
+              {rich(content.heading, { hl: HL })}
             </h1>
 
             <p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-slate-500">
-              This hub maps every LNAT topic: the exam format and sections,
-              scoring, registration and deadlines, the universities that use
-              it, the India/JGLS route, and how to prepare. Each path links to a
-              complete guide.
+              {rich(content.lead)}
             </p>
 
             <div className="mt-6 max-w-3xl rounded-2xl border border-black/[0.07] bg-white shadow-sm">
               <div className="flex items-center gap-2 border-b border-black/[0.05] px-5 py-3">
                 <div className="h-4 w-[3px] rounded-full bg-[#0D1B3E]" />
                 <h2 className="text-[13px] font-bold text-[#0D1B3E]">
-                  Quick answer
+                  {content.quickAnswerTitle}
                 </h2>
               </div>
               <p className="px-5 py-4 text-[13px] leading-relaxed text-slate-500">
-                Use this page to move from overview to detail: format, Section
-                A, Section B, scoring, registration, universities, India/JGLS
-                and preparation are organised into linked topic paths.
+                {rich(content.quickAnswer)}
               </p>
             </div>
           </motion.div>
@@ -128,19 +124,18 @@ export default function TopicsArchiveHero({
           >
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#C9A84C]">
-                Browse With Context
+                {content.asideEyebrow}
               </p>
               <h2 className="mt-3 text-xl font-bold leading-snug text-white">
-                Build a focused reading path before you start preparation.
+                {rich(content.asideHeading)}
               </h2>
               <p className="mt-3 text-[13px] leading-relaxed text-white/50">
-                Pick the area you need now, then use the connected guide pages
-                to go deeper without losing the wider admissions context.
+                {rich(content.asideText)}
               </p>
             </div>
 
             <div className="mt-6 grid grid-cols-3 gap-2.5">
-              {summaryItems.map(({ key, label, icon: Icon }, index) => (
+              {summaryItems.map(({ key, icon: Icon }, index) => (
                 <motion.div
                   key={key}
                   initial={{ opacity: 0, y: 14 }}
@@ -157,7 +152,7 @@ export default function TopicsArchiveHero({
                     {values[key]}
                   </p>
                   <p className="mt-2 text-[9px] font-bold uppercase leading-relaxed tracking-[0.12em] text-white/45">
-                    {label}
+                    {content.statLabels[key]}
                   </p>
                 </motion.div>
               ))}

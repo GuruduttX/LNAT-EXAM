@@ -11,6 +11,13 @@ import {
   Handshake,
   TrendingUp,
 } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
+
+type CareersCopy = UniversityTemplateContent["careers"];
+
+const GOLD_GRADIENT =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 interface FamousAlumnus {
   name: string;
@@ -35,6 +42,8 @@ interface UniversityCareersProps {
     famousAlumni?: FamousAlumnus[];
     notableAlumni?: string[];
   };
+  /** Shared template copy (app/universities/[slug]/content.ts). */
+  content: CareersCopy;
 }
 
 const fadeUp: Variants = {
@@ -60,9 +69,12 @@ const stagger: Variants = {
 function OutcomeCard({
   card,
   index,
+  outcomeLabel,
 }: {
   card: CareerCard;
   index: number;
+  /** "{n}" is the two-digit card number. */
+  outcomeLabel: string;
 }) {
   const Icon = card.icon;
 
@@ -78,7 +90,9 @@ function OutcomeCard({
           <Icon size={20} strokeWidth={2.2} />
         </div>
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-          Outcome {String(index + 1).padStart(2, "0")}
+          {outcomeLabel.replace("{n}", () =>
+            String(index + 1).padStart(2, "0"),
+          )}
         </p>
         <h3 className="mt-3 text-[18px] font-extrabold leading-tight text-[#0D1B3E]">
           {card.title}
@@ -93,6 +107,7 @@ function OutcomeCard({
 
 export default function UniversityCareers({
   university,
+  content,
 }: UniversityCareersProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -100,17 +115,17 @@ export default function UniversityCareers({
   const { careers, famousAlumni } = university;
   const careerCards: CareerCard[] = [
     {
-      title: "Alumni outcomes",
+      title: content.alumniOutcomesLabel,
       text: careers?.alumniOutcomes,
       icon: TrendingUp,
     },
     {
-      title: "Internships & placements",
+      title: content.internshipsLabel,
       text: careers?.internshipsAndPlacements,
       icon: Handshake,
     },
     {
-      title: "Law reputation",
+      title: content.lawReputationLabel,
       text: careers?.reputationForLaw,
       icon: BadgeCheck,
     },
@@ -146,7 +161,7 @@ export default function UniversityCareers({
           >
             <div className="h-px w-8 bg-[#C9A84C]/40" />
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              Outcomes
+              {content.eyebrow}
             </span>
             <div className="h-px w-8 bg-[#C9A84C]/40" />
           </motion.div>
@@ -154,10 +169,7 @@ export default function UniversityCareers({
             variants={fadeUp}
             className="text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E]"
           >
-            Career pathways with{" "}
-            <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-              real credibility
-            </span>
+            {rich(content.heading, { hl: GOLD_GRADIENT })}
           </motion.h2>
         </motion.div>
 
@@ -170,7 +182,7 @@ export default function UniversityCareers({
           >
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#C9A84C]/20 bg-[#C9A84C]/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#E8C96A]">
               <Briefcase size={14} />
-              Career prospects
+              {content.prospectsLabel}
             </div>
             <p className="text-center text-[15px] leading-8 text-white/78 md:text-start">
               {careers.employabilityOverview}
@@ -186,7 +198,12 @@ export default function UniversityCareers({
             className="-mx-4 mt-8 flex snap-x snap-mandatory overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0"
           >
             {careerCards.map((card, index) => (
-              <OutcomeCard key={card.title} card={card} index={index} />
+              <OutcomeCard
+                key={card.title}
+                card={card}
+                index={index}
+                outcomeLabel={content.outcomeLabel}
+              />
             ))}
           </motion.div>
         ) : null}
@@ -201,7 +218,7 @@ export default function UniversityCareers({
             <div className="mb-4 flex items-center justify-center gap-2 md:justify-start">
               <Building2 size={15} className="text-[#C9A84C]" />
               <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                Recruiters & pathways
+                {content.recruitersLabel}
               </span>
             </div>
             <div className="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible md:pb-0">
@@ -230,7 +247,7 @@ export default function UniversityCareers({
             >
               <Award size={16} className="text-[#C9A84C]" />
               <h3 className="text-[18px] font-extrabold text-[#0D1B3E]">
-                Famous alumni
+                {content.famousAlumniHeading}
               </h3>
             </motion.div>
 

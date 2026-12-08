@@ -1,9 +1,15 @@
-import { homeFaqs } from "@/data/homeFaqs";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { plain } from "@/lib/pages/plain";
 
 interface FeaturedUniversitySchemaItem {
   name: string;
   slug: string;
+}
+
+/** A question shown on the home page (the page's `faqPreview.faqs`); markup is stripped here. */
+interface HomeFaqSchemaItem {
+  question: string;
+  answer: string;
 }
 
 const homepageDescription =
@@ -11,6 +17,7 @@ const homepageDescription =
 
 export function createHomePageSchema(
   featuredUniversities: FeaturedUniversitySchemaItem[],
+  faqs: HomeFaqSchemaItem[],
 ) {
   const siteUrl = getSiteUrl();
   const organizationId = `${siteUrl}/#organization`;
@@ -136,12 +143,12 @@ export function createHomePageSchema(
       {
         "@type": "FAQPage",
         "@id": `${siteUrl}/#faq`,
-        mainEntity: homeFaqs.map((faq) => ({
+        mainEntity: faqs.map((faq) => ({
           "@type": "Question",
-          name: faq.question,
+          name: plain(faq.question),
           acceptedAnswer: {
             "@type": "Answer",
-            text: faq.answer,
+            text: plain(faq.answer),
           },
         })),
       },

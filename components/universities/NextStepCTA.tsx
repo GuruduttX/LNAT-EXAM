@@ -4,6 +4,12 @@ import Link from "next/link";
 import { useRef } from "react";
 import { motion, useInView, type Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import type { UniversitiesIndexContent } from "@/app/universities/content";
+import { rich } from "@/lib/pages/rich";
+
+interface NextStepCTAProps {
+  content: UniversitiesIndexContent["cta"];
+}
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 22 },
@@ -18,7 +24,7 @@ const fadeUp: Variants = {
   }),
 };
 
-export default function NextStepCTA() {
+export default function NextStepCTA({ content }: NextStepCTAProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
 
@@ -58,28 +64,25 @@ export default function NextStepCTA() {
             <div className="mb-4 flex items-center justify-center gap-3 md:justify-start">
               <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
               <p className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-                Next Step
+                {content.eyebrow}
               </p>
               <div className="h-px w-8 bg-[#C9A84C]/40" />
             </div>
 
             <h2 className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-white md:text-start">
-              Turn this shortlist into a smarter{" "}
-              <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                LNAT application plan
-              </span>
+              {rich(content.heading, {
+                hl: "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent",
+              })}
             </h2>
 
             <p className="mx-auto mt-4 max-w-xl text-center text-[14px] leading-relaxed text-white/60 md:mx-0 md:text-start">
-              Once you have 3 to 5 credible targets, move into the individual
-              university guides and pair them with your preparation strategy,
-              essay planning, and application timeline.
+              {rich(content.text)}
             </p>
           </div>
 
           <div className="flex w-full shrink-0 justify-center md:w-auto md:justify-end">
             <Link
-              href="/how-to-apply"
+              href={content.buttonHref}
               className="group inline-flex w-full items-center justify-center gap-2.5 rounded-xl px-6 py-3.5 text-[14px] font-bold text-[#0D1B3E] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] md:w-auto"
               style={{
                 background:
@@ -87,7 +90,7 @@ export default function NextStepCTA() {
                 boxShadow: "0 4px 20px rgba(201,168,76,0.45)",
               }}
             >
-              Explore Application Guidance
+              {content.buttonLabel}
               <ArrowRight
                 size={14}
                 className="transition-transform duration-200 group-hover:translate-x-1"

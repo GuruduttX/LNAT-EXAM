@@ -5,14 +5,18 @@ import { motion } from "framer-motion";
 import { ArrowRight, ShieldCheck, Loader2 } from "lucide-react";
 import { submitEnquiry } from "@/lib/submitEnquiry";
 import { EnquirySource } from "@/types/backend.types";
+import type { BlogPostTemplateContent } from "@/app/blog/[slug]/content";
 
 interface StickyConsultationFormProps {
   /** Must be one of `enquirySources` — the API and enquiry schema validate it. */
   source?: EnquirySource;
+  /** The form's copy (app/blog/[slug]/content.ts `consultationForm`). */
+  content: BlogPostTemplateContent["consultationForm"];
 }
 
 export default function StickyConsultationForm({
   source = "blog-sidebar",
+  content,
 }: StickyConsultationFormProps) {
   const [formData, setFormData] = useState({
     name: "",
@@ -68,15 +72,14 @@ export default function StickyConsultationForm({
         <div className="mb-3 flex items-center gap-2">
           <ShieldCheck size={14} className="text-[#C9A84C]" />
           <span className="text-[10px] font-bold tracking-[0.18em] text-[#C9A84C] uppercase">
-            Academic Support
+            {content.eyebrow}
           </span>
         </div>
         <h3 className="font-bold text-[1.25rem] text-white tracking-tight">
-          Talk to an LNAT Mentor
+          {content.heading}
         </h3>
         <p className="mt-2 text-[13px] leading-relaxed text-white/50">
-          Get expert support for LNAT preparation and UK law admissions. Speak
-          with our mentors for personalized guidance.
+          {content.text}
         </p>
       </div>
 
@@ -89,14 +92,14 @@ export default function StickyConsultationForm({
             htmlFor={nameId}
             className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-white/70"
           >
-            Full Name <span className="text-[#C9A84C]">*</span>
+            {content.nameLabel} <span className="text-[#C9A84C]">*</span>
           </label>
           <input
             id={nameId}
             name="name"
             type="text"
             required
-            placeholder="Enter your name"
+            placeholder={content.namePlaceholder}
             value={formData.name}
             onChange={handleChange}
             className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-[13px] text-white placeholder:text-white/30 focus:border-[#C9A84C]/50 focus:outline-none focus:ring-1 focus:ring-[#C9A84C]/50 transition-colors"
@@ -108,14 +111,14 @@ export default function StickyConsultationForm({
             htmlFor={phoneId}
             className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-white/70"
           >
-            Phone Number <span className="text-[#C9A84C]">*</span>
+            {content.phoneLabel} <span className="text-[#C9A84C]">*</span>
           </label>
           <input
             id={phoneId}
             name="phone"
             type="tel"
             required
-            placeholder="Enter your phone number"
+            placeholder={content.phonePlaceholder}
             value={formData.phone}
             onChange={handleChange}
             className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-[13px] text-white placeholder:text-white/30 focus:border-[#C9A84C]/50 focus:outline-none focus:ring-1 focus:ring-[#C9A84C]/50 transition-colors"
@@ -137,11 +140,11 @@ export default function StickyConsultationForm({
           {isSubmitting ? (
             <>
               <Loader2 size={16} className="animate-spin text-[#0D1B3E]" />
-              Submitting...
+              {content.submittingLabel}
             </>
           ) : (
             <>
-              Book Consultation
+              {content.submitLabel}
               <ArrowRight
                 size={14}
                 className="transition-transform duration-200 group-hover:translate-x-1"
@@ -151,7 +154,7 @@ export default function StickyConsultationForm({
         </button>
 
         <p className="mt-1 text-center text-[11px] font-medium text-white/40">
-          Our mentors will contact you shortly.
+          {content.footnote}
         </p>
       </form>
     </motion.div>

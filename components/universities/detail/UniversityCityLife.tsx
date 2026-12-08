@@ -20,6 +20,11 @@ import {
   Theater,
   X,
 } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
+
+const GOLD_GRADIENT =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 // Types mapping to your schema
 type MediaAsset = { url: string; alt: string; caption?: string };
@@ -42,6 +47,8 @@ interface UniversityCityLifeProps {
       cityLifeImages?: MediaAsset[];
     };
   };
+  /** Shared template copy (app/universities/[slug]/content.ts); {city} already filled in. */
+  content: UniversityTemplateContent["cityLife"];
 }
 
 // Design System Variants
@@ -66,6 +73,7 @@ const lightboxVariants: Variants = {
 
 export default function UniversityCityLife({
   university,
+  content,
 }: UniversityCityLifeProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -76,25 +84,24 @@ export default function UniversityCityLife({
   const cityOverview = university.cityLife?.cityOverview;
   const cityLife = university.cityLife;
   const cityImages = university.gallery?.cityLifeImages || [];
-  const cityName = university.city || university.location || "the city";
   const practicalNotes = [
     {
-      label: "Transport",
+      label: content.transportLabel,
       text: cityLife?.transportAndConnectivity,
       icon: Bus,
     },
     {
-      label: "Culture",
+      label: content.cultureLabel,
       text: cityLife?.cultureAndLifestyle,
       icon: Theater,
     },
     {
-      label: "Safety",
+      label: content.safetyLabel,
       text: cityLife?.safetyAndPracticality,
       icon: ShieldCheck,
     },
     {
-      label: "Cost of living",
+      label: content.costOfLivingLabel,
       text: cityLife?.costOfLiving,
       icon: CircleDollarSign,
     },
@@ -114,11 +121,11 @@ export default function UniversityCityLife({
   const cityHighlights = [
     ...(cityLife?.whyStudentsLoveTheCity || []).map((item) => ({
       ...item,
-      label: "Why students love it",
+      label: content.whyStudentsLoveLabel,
     })),
     ...(cityLife?.neighbourhoodHighlights || []).map((item) => ({
       ...item,
-      label: "Neighbourhood",
+      label: content.neighbourhoodLabel,
     })),
   ];
 
@@ -187,7 +194,7 @@ export default function UniversityCityLife({
             >
               <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
               <span className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-                City Life
+                {content.eyebrow}
               </span>
               <div className="h-px w-8 bg-[#C9A84C]/40" />
             </motion.div>
@@ -196,10 +203,7 @@ export default function UniversityCityLife({
               variants={fadeUp}
               className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] md:text-start"
             >
-              Life in{" "}
-              <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                {cityName}
-              </span>
+              {rich(content.heading, { hl: GOLD_GRADIENT })}
             </motion.h2>
 
             {cityOverview && (
@@ -221,7 +225,9 @@ export default function UniversityCityLife({
                   className="group inline-flex items-center gap-2 rounded-xl border border-black/[0.07] bg-[#F7F3EC] px-5 py-2.5 text-[13px] font-bold text-[#0D1B3E] shadow-sm transition-all duration-300 hover:border-[#C9A84C]/40 hover:bg-white hover:shadow-md"
                 >
                   <Images size={16} className="text-[#C9A84C]" />
-                  Open City Gallery ({cityImages.length})
+                  {content.galleryButton.replace("{count}", () =>
+                    String(cityImages.length),
+                  )}
                 </button>
               </motion.div>
             )}

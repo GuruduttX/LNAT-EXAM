@@ -1,39 +1,60 @@
 "use client";
 
 import { m, Variants } from "framer-motion";
-import { FiMail, FiInstagram, FiLinkedin, FiTwitter } from "react-icons/fi";
+import {
+  FiMail,
+  FiInstagram,
+  FiLinkedin,
+  FiTwitter,
+  FiFacebook,
+  FiYoutube,
+  FiGlobe,
+} from "react-icons/fi";
+import type { IconType } from "react-icons";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-const footerLinks = {
-  navigation: [
-    { label: "Home", href: "/" },
-    { label: "About", href: "/about" },
-    { label: "Universities", href: "/universities" },
-    { label: "Free Resources", href: "/free-resources" },
-    { label: "Blogs", href: "/blog" },
-    { label: "FAQ", href: "/faq" },
-    { label: "How to Apply", href: "/how-to-apply" },
-    
-  ],
-  institutions: [
-    { label: "University of Oxford", href: "#" },
-    { label: "UCL (University College London)", href: "#" },
-    { label: "LSE (London School of Economics)", href: "#" },
-    { label: "King’s College London", href: "#" },
-  ],
-  resources: [
-    { label: "LNAT Preparation", href: "#" },
-    { label: "Essay Writing Guide", href: "#" },
-    { label: "Admissions Timeline", href: "#" },
-    { label: "Study Resources", href: "#" },
-  ],
-  socials: [
-    { icon: FiInstagram, label: "Instagram", href: "#" },
-    { icon: FiLinkedin, label: "LinkedIn", href: "#" },
-    { icon: FiTwitter, label: "Twitter", href: "#" },
-    { icon: FiMail, label: "Email", href: "mailto:contact@lnatexamindia.com" },
-  ],
+import type { ReactNode } from "react";
+import { rich } from "@/lib/pages/rich";
+import type { SiteChromeContent } from "./siteChrome.content";
+
+// Copy: the CMS "site-chrome" page (utils/siteChrome.content.ts, `footer`),
+// read in app/layout.tsx and passed in as the `content` prop.
+
+/** Social icon keys the CMS can use (footer.socials[].icon). */
+const SOCIAL_ICONS: Record<string, IconType> = {
+  instagram: FiInstagram,
+  linkedin: FiLinkedin,
+  twitter: FiTwitter,
+  facebook: FiFacebook,
+  youtube: FiYoutube,
+  email: FiMail,
 };
+
+const LINK_HOVER = "hover:text-[#9A7B4F] transition-colors duration-300";
+
+/** A footer link: a site path navigates client-side (next/link), anything else ("#", https:, mailto:) is a plain anchor. */
+function FooterLink({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className: string;
+  children: ReactNode;
+}) {
+  if (href.startsWith("/") && !href.startsWith("//")) {
+    return (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  );
+}
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -55,8 +76,11 @@ const itemVariants: Variants = {
   },
 };
 
-export default function Footer() {
-  const currentYear = new Date().getFullYear();
+export default function Footer({
+  content: f,
+}: {
+  content: SiteChromeContent["footer"];
+}) {
   const pathName = usePathname();
 
   if(pathName.startsWith("/admin")) {
@@ -81,27 +105,28 @@ export default function Footer() {
           >
             <Link href="/" className="inline-block mb-4 focus:outline-none">
               <span className="text-xl font-serif text-[#FDFCFB] tracking-wide">
-                LNAT Exam <span className="text-[#9A7B4F] italic">India</span>
+                {rich(f.brand, { hl: "text-[#9A7B4F] italic" })}
               </span>
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm mb-6">
-              Premium LNAT admissions guidance for Indian students aspiring to
-              study law at leading UK universities. Curated insights, rigorous
-              preparation, and expert strategy.
+              {f.about}
             </p>
 
             {/* Social Links */}
             <div className="flex items-center gap-4">
-              {footerLinks.socials.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  aria-label={social.label}
-                  className="text-slate-500 hover:text-[#9A7B4F] transition-colors duration-300 focus:outline-none"
-                >
-                  <social.icon className="w-4 h-4" strokeWidth={1.5} />
-                </a>
-              ))}
+              {f.socials.map((social, i) => {
+                const Icon = SOCIAL_ICONS[social.icon] ?? FiGlobe;
+                return (
+                  <a
+                    key={`${social.label}-${i}`}
+                    href={social.href}
+                    aria-label={social.label}
+                    className="text-slate-500 hover:text-[#9A7B4F] transition-colors duration-300 focus:outline-none"
+                  >
+                    <Icon className="w-4 h-4" strokeWidth={1.5} />
+                  </a>
+                );
+              })}
             </div>
           </m.div>
 
@@ -111,17 +136,17 @@ export default function Footer() {
             className="md:col-span-2 lg:col-span-2 lg:col-start-6"
           >
             <h3 className="text-xs font-bold uppercase tracking-widest text-[#FDFCFB] mb-4">
-              Navigation
+              {f.navigation.heading}
             </h3>
             <ul className="space-y-2.5">
-              {footerLinks.navigation.map((link) => (
-                <li key={link.label}>
-                  <Link
+              {f.navigation.links.map((link, i) => (
+                <li key={`${link.label}-${i}`}>
+                  <FooterLink
                     href={link.href}
                     className="text-sm text-slate-400 hover:text-[#9A7B4F] transition-colors duration-300"
                   >
                     {link.label}
-                  </Link>
+                  </FooterLink>
                 </li>
               ))}
             </ul>
@@ -133,17 +158,17 @@ export default function Footer() {
             className="md:col-span-3 lg:col-span-3"
           >
             <h3 className="text-xs font-bold uppercase tracking-widest text-[#FDFCFB] mb-4">
-              Institutions
+              {f.institutions.heading}
             </h3>
             <ul className="space-y-2.5">
-              {footerLinks.institutions.map((link) => (
-                <li key={link.label}>
-                  <a
+              {f.institutions.links.map((link, i) => (
+                <li key={`${link.label}-${i}`}>
+                  <FooterLink
                     href={link.href}
                     className="text-sm text-slate-400 hover:text-[#9A7B4F] transition-colors duration-300"
                   >
                     {link.label}
-                  </a>
+                  </FooterLink>
                 </li>
               ))}
             </ul>
@@ -155,17 +180,17 @@ export default function Footer() {
             className="md:col-span-2 lg:col-span-2"
           >
             <h3 className="text-xs font-bold uppercase tracking-widest text-[#FDFCFB] mb-4">
-              Resources
+              {f.resources.heading}
             </h3>
             <ul className="space-y-2.5">
-              {footerLinks.resources.map((link) => (
-                <li key={link.label}>
-                  <a
+              {f.resources.links.map((link, i) => (
+                <li key={`${link.label}-${i}`}>
+                  <FooterLink
                     href={link.href}
                     className="text-sm text-slate-400 hover:text-[#9A7B4F] transition-colors duration-300"
                   >
                     {link.label}
-                  </a>
+                  </FooterLink>
                 </li>
               ))}
             </ul>
@@ -181,35 +206,23 @@ export default function Footer() {
           transition={{ duration: 0.8, delay: 0.4 }}
         >
           <p className="text-xs text-slate-500 order-2 md:order-1 text-center flex flex-col md:block">
-            <span>&copy; {currentYear} LNAT Exam India. All rights reserved.</span>
+            <span>{rich(f.copyright, { link: LINK_HOVER })}</span>
             <span className="block md:inline">
               {" "}
-              Built and maintained by{" "}
-              <a
-                href="https://inventoapps.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#9A7B4F] transition-colors duration-300"
-              >
-                InventoApps
-              </a>
-              .
+              {rich(f.credit, { link: LINK_HOVER })}
             </span>
           </p>
 
           <div className="flex items-center gap-6 order-1 md:order-2 text-xs text-slate-500">
-            <a
-              href="#"
-              className="hover:text-[#9A7B4F] transition-colors duration-300"
-            >
-              Privacy Policy
-            </a>
-            <a
-              href="#"
-              className="hover:text-[#9A7B4F] transition-colors duration-300"
-            >
-              Terms of Service
-            </a>
+            {f.bottomLinks.map((link, i) => (
+              <FooterLink
+                key={`${link.label}-${i}`}
+                href={link.href}
+                className={LINK_HOVER}
+              >
+                {link.label}
+              </FooterLink>
+            ))}
           </div>
         </m.div>
       </div>

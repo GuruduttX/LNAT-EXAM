@@ -6,6 +6,7 @@ import StickySidebar from "./StickySidebar";
 import BlogFAQSection from "./BlogFAQ";
 import { ListTree } from "lucide-react";
 import FAQSection from "../universities/FAQSection";
+import type { BlogPostTemplateContent } from "@/app/blog/[slug]/content";
 
 
 interface TocItem {
@@ -23,6 +24,11 @@ interface BlogContentLayoutProps {
   blog: IBlog;
   tocItems: TocItem[];
   displayUpdatedAt: string | null;
+  /** Template copy every post shares (app/blog/[slug]/content.ts). */
+  content: Pick<
+    BlogPostTemplateContent,
+    "toc" | "sources" | "faq" | "sidebar" | "consultationForm"
+  >;
 }
 
 // Groups flat TOC items into level-2 sections with nested level-3 children,
@@ -78,6 +84,7 @@ export default function BlogContentLayout({
   blog,
   tocItems,
   displayUpdatedAt,
+  content,
 }: BlogContentLayoutProps) {
   const tocGroups = groupTocItems(tocItems);
 
@@ -116,7 +123,7 @@ export default function BlogContentLayout({
                 <div className="mb-3 flex items-center gap-2">
                   <ListTree size={18} strokeWidth={2} className="text-[#C9A84C]" />
                   <p className="text-[13px] font-extrabold uppercase tracking-[0.14em] text-[#C9A84C]">
-                    On This Page
+                    {content.toc.heading}
                   </p>
                 </div>
 
@@ -179,7 +186,7 @@ export default function BlogContentLayout({
                 >
                   <div className="h-[18px] w-[3px] rounded-full bg-[#0D1B3E]" />
                   <h2 className="text-[13px] font-bold uppercase tracking-[0.05em] text-[#0D1B3E]">
-                    Sources & References
+                    {content.sources.heading}
                   </h2>
                 </div>
 
@@ -203,9 +210,7 @@ export default function BlogContentLayout({
                       </svg>
                     </span>
                     <span className="text-[12px] leading-relaxed text-slate-500">
-                      We use source links to support factual clarity and make
-                      this article easier to verify, compare, and cite
-                      responsibly.
+                      {content.sources.note}
                     </span>
                   </div>
 
@@ -232,7 +237,7 @@ export default function BlogContentLayout({
             ) : null}
 
             {/* 3. FAQs Section */}
-            <BlogFAQSection faqs={blog.faqs} />
+            <BlogFAQSection faqs={blog.faqs} content={content.faq} />
           </motion.article>
 
           {/* 4. Sidebar */}
@@ -240,6 +245,8 @@ export default function BlogContentLayout({
             blog={blog}
             tocItems={tocItems}
             displayUpdatedAt={displayUpdatedAt}
+            content={content.sidebar}
+            formContent={content.consultationForm}
           />
         </div>
       </div>

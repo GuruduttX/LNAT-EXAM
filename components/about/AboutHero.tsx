@@ -6,6 +6,8 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import type { Variants } from "framer-motion";
 import { useState } from "react";
 import EnquiryPopupForm from "@/utils/EnquiryForm";
+import type { AboutContent } from "@/app/about/content";
+import { rich } from "@/lib/pages/rich";
 
 // --- Design System Animation Variants ---
 const fadeUp: Variants = {
@@ -28,7 +30,7 @@ const stagger: Variants = {
   },
 };
 
-export default function AboutHero() {
+export default function AboutHero({ content }: { content: AboutContent["hero"] }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -51,10 +53,10 @@ export default function AboutHero() {
             className="mb-8 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400"
           >
             <Link href="/" className="transition-colors hover:text-[#0D1B3E]">
-              Home
+              {content.breadcrumbHome}
             </Link>
             <ChevronRight size={12} />
-            <span className="text-[#C9A84C]">About Us</span>
+            <span className="text-[#C9A84C]">{content.breadcrumbCurrent}</span>
           </motion.div>
 
           {/* Centered Editorial Story */}
@@ -72,7 +74,7 @@ export default function AboutHero() {
             >
               <div className="h-px w-8 bg-[#C9A84C]/40" />
               <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#C9A84C]">
-                Specialist LNAT Coaching
+                {content.eyebrow}
               </span>
               <div className="h-px w-8 bg-[#C9A84C]/40" />
             </motion.div>
@@ -81,20 +83,16 @@ export default function AboutHero() {
               variants={fadeUp}
               className="text-[clamp(2rem,5vw,3.8rem)] font-extrabold leading-[1.1] tracking-tight text-[#0D1B3E]"
             >
-              About LNAT Exam India:{" "}
-              <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                Specialist LNAT Coaching
-              </span>
+              {rich(content.title, {
+                hl: "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent",
+              })}
             </motion.h1>
 
             <motion.p
               variants={fadeUp}
               className="mt-6 max-w-3xl text-[14px] leading-[1.8] text-slate-600 md:text-[15px]"
             >
-              LNAT Exam India is a specialist LNAT preparation brand built for
-              Indian law aspirants. The LNAT is all we do: we help students
-              across India target the scores that open law admissions at top UK
-              universities and at JGLS.
+              {rich(content.lead)}
             </motion.p>
 
             <motion.div
@@ -103,7 +101,7 @@ export default function AboutHero() {
             >
               {/* Primary Gold CTA (DS 6.11) */}
               <Link
-                href="#mentor"
+                href={content.primaryHref}
                 className="group inline-flex w-full items-center justify-center gap-2.5 rounded-xl px-6 py-3.5 font-bold text-sm text-[#0D1B3E] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] sm:w-auto"
                 style={{
                   background:
@@ -111,7 +109,7 @@ export default function AboutHero() {
                   boxShadow: "0 4px 20px rgba(201,168,76,0.45)",
                 }}
               >
-                Meet Our Mentor
+                {content.primaryLabel}
                 <ArrowRight
                   size={14}
                   className="transition-transform duration-200 group-hover:translate-x-1"
@@ -122,7 +120,7 @@ export default function AboutHero() {
                 onClick={() => setIsOpen(true)}
                 className="inline-flex w-full items-center justify-center rounded-xl border border-black/[0.07] bg-white px-6 py-3.5 text-sm font-bold text-[#0D1B3E] transition-all hover:bg-[#FDFBF7] hover:border-[#C9A84C]/40 sm:w-auto shadow-sm hover:shadow-md"
               >
-                Get in touch
+                {content.secondaryLabel}
               </button>
             </motion.div>
           </motion.div>

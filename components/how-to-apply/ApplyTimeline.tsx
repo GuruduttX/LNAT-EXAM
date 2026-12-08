@@ -8,50 +8,21 @@ import {
   CalendarCheck,
   Laptop,
   MailCheck,
+  type LucideIcon,
 } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { HowToApplyContent } from "@/app/how-to-apply/content";
 
-const TIMELINE_STEPS = [
-  {
-    numeral: "I",
-    title: "Choose your universities",
-    subtitle: "Shortlist LNAT universities",
-    icon: Landmark,
-    content:
-      "Choose your universities from the nine UK LNAT universities, and include JGLS if you are applying in India. Your shortlist determines your LNAT timing, essay strategy and deadline pressure.",
-  },
-  {
-    numeral: "II",
-    title: "Check academic requirements",
-    subtitle: "Grades and equivalency",
-    icon: UserPlus,
-    content:
-      "Check academic requirements for each course, including A-levels, IB or accepted equivalents. Oxford, for example, lists A-levels AAA or IB 38 with 6,6,6 at Higher Level; Indian-board equivalency must be confirmed university by university.",
-  },
-  {
-    numeral: "III",
-    title: "Register and sit the LNAT",
-    subtitle: "Pearson VUE booking",
-    icon: CalendarCheck,
-    content:
-      "Register and book through Pearson VUE, pay the international fee, choose your test centre and sit the LNAT once in the cycle. Oxford and Cambridge applicants must finish earliest.",
-  },
-  {
-    numeral: "IV",
-    title: "Apply through UCAS",
-    subtitle: "One application, five choices",
-    icon: Laptop,
-    content:
-      "Submit one UCAS application with up to five choices, a personal statement and a reference. You cannot apply to both Oxford and Cambridge in the same cycle.",
-  },
-  {
-    numeral: "V",
-    title: "Interview and respond to offers",
-    subtitle: "Final admissions stage",
-    icon: MailCheck,
-    content:
-      "Attend interviews if shortlisted, especially for Oxbridge, then respond to conditional or unconditional offers through UCAS. JGLS has its own direct admissions process in India.",
-  },
-];
+/** Icons a step can name (content.ts `timeline.steps[].icon`); anything else shows the landmark. */
+const ICONS: Record<string, LucideIcon> = {
+  landmark: Landmark,
+  "user-plus": UserPlus,
+  "calendar-check": CalendarCheck,
+  laptop: Laptop,
+  "mail-check": MailCheck,
+};
+
+type TimelineStep = HowToApplyContent["timeline"]["steps"][number];
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 30 },
@@ -62,7 +33,7 @@ const fadeUp: Variants = {
   },
 };
 
-export default function ApplyTimeline() {
+export default function ApplyTimeline({ content }: { content: HowToApplyContent["timeline"] }) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
 
@@ -85,19 +56,15 @@ export default function ApplyTimeline() {
           <div className="mb-4 flex items-center justify-center gap-3">
             <div className="h-px w-6 bg-[#C9A84C]/40" />
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              Step-by-Step Guide
+              {content.eyebrow}
             </p>
             <div className="h-px w-6 bg-[#C9A84C]/40" />
           </div>
           <h2 className="text-[clamp(1.5rem,4vw,2.8rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] max-w-2xl">
-            The application steps for{" "}
-            <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-              UK & JGLS law
-            </span>
+            {rich(content.heading, { hl: "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent" })}
           </h2>
           <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-slate-500">
-            A practical roadmap from shortlisting and academic requirements to
-            LNAT booking, UCAS submission, interviews and offers.
+            {rich(content.text)}
           </p>
         </motion.div>
 
@@ -107,12 +74,13 @@ export default function ApplyTimeline() {
           <div className="absolute left-6 top-4 bottom-4 w-px bg-gradient-to-b from-[#C9A84C]/0 via-[#C9A84C]/30 to-[#C9A84C]/0 md:left-1/2 md:-translate-x-1/2" />
 
           <div className="flex flex-col gap-12 md:gap-24">
-            {TIMELINE_STEPS.map((step, index) => {
+            {content.steps.map((step, index) => {
               const isEven = index % 2 === 0;
               return (
                 <TimelineNode
-                  key={step.numeral}
+                  key={index}
                   step={step}
+                  stepLabel={content.stepLabel}
                   isEven={isEven}
                   index={index}
                 />
@@ -128,13 +96,16 @@ export default function ApplyTimeline() {
 // Sub-component for individual timeline items to handle their own scroll triggers
 function TimelineNode({
   step,
+  stepLabel,
   isEven,
   index,
 }: {
-  step: any;
+  step: TimelineStep;
+  stepLabel: string;
   isEven: boolean;
   index: number;
 }) {
+  const Icon = ICONS[step.icon] ?? Landmark;
   const nodeRef = useRef<HTMLDivElement>(null);
   const isNodeInView = useInView(nodeRef, { once: true, margin: "-15% 0px" });
 
@@ -147,7 +118,7 @@ function TimelineNode({
     >
       {/* Central Node Icon */}
       <div className="absolute left-6 md:left-1/2 -translate-x-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full border-[4px] border-[#F7F3EC] bg-[#0D1B3E] text-[#C9A84C] shadow-sm">
-        <step.icon size={18} strokeWidth={2} />
+        <Icon size={18} strokeWidth={2} />
       </div>
 
       {/* Content Card */}
@@ -173,13 +144,13 @@ function TimelineNode({
 
           <div className="relative z-10">
             <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              Step {index + 1} • {step.subtitle}
+              {stepLabel} {index + 1} • {step.subtitle}
             </span>
             <h3 className="mb-3 text-[18px] font-bold leading-tight text-[#0D1B3E]">
               {step.title}
             </h3>
             <p className="text-[13px] leading-relaxed text-slate-500">
-              {step.content}
+              {rich(step.content)}
             </p>
           </div>
         </motion.div>

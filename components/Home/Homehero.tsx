@@ -14,43 +14,17 @@ import {
 import EnquiryPopupForm from "@/utils/EnquiryForm";
 import { heroRise } from "@/lib/heroRise";
 import { unsplashLoader } from "@/lib/unsplashLoader";
+import { rich } from "@/lib/pages/rich";
+import type { HomeTopContent } from "@/app/home-content/top";
 
 // ─────────────────────────────────────────────────────────────
-// Data
+// Copy lives in app/home-content/top.ts (`hero`), editable through the CMS.
 // ─────────────────────────────────────────────────────────────
 
-const UNIVERSITIES = [
-  "University of Oxford",
-  "University of Cambridge",
-  "UCL",
-  "London School of Economics",
-  "King's College London",
-  "Durham University",
-  "University of Bristol",
-  "University of Glasgow",
-  "SOAS",
-  "Jindal Global Law School",
-];
+type HeroContent = HomeTopContent["hero"];
 
-const STATS = [
-  { value: "9", label: "UK Universities" },
-  { value: "42", label: "Section A Questions" },
-  { value: "2h 15m", label: "Exam Duration" },
-  { value: "1", label: "Attempt Per Cycle" },
-];
-
-const TIMELINE = [
-  { phase: "Registration Opens", date: "Aug 2026", done: true },
-  { phase: "Testing Window", date: "Sep-Jul", done: true },
-  { phase: "UCAS Deadline", date: "Mid-Oct", done: false },
-];
-
-// Self-hosted (rather than hotlinked from Unsplash) because it is the mobile
-// LCP element: serving it from our own origin skips a cross-origin DNS + TLS
-// handshake before the most important image on the page can start loading.
-const BG_IMAGE = "/images/home-hero-bg.webp";
-const STUDENT_IMAGE =
-  "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&q=80&auto=format&fit=crop";
+/** Unsplash photos go through their own resizer; anything else uses next/image's. */
+const isUnsplash = (src: string) => /^https:\/\/images\.unsplash\.com\//.test(src);
 
 // ─────────────────────────────────────────────────────────────
 // Sub-components
@@ -97,7 +71,7 @@ const GlassCard = ({
   </m.div>
 );
 
-const TimelineFloatCard = () => (
+const TimelineFloatCard = ({ content }: { content: HeroContent }) => (
   <GlassCard className="-top-10 -left-30 w-48 hidden lg:block" delay={1.0}>
     <m.div
       animate={{ y: [0, -5, 0] }}
@@ -109,10 +83,10 @@ const TimelineFloatCard = () => (
           <Calendar size={11} className="text-[#C9A84C]" />
         </div>
         <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#0D1B3E]">
-          2026 Timeline
+          {content.timelineTitle}
         </span>
       </div>
-      {TIMELINE.map((item, i) => (
+      {content.timeline.map((item, i) => (
         <div
           key={i}
           className="flex items-center gap-2 py-1 border-b border-[#0D1B3E]/5 last:border-0"
@@ -133,7 +107,7 @@ const TimelineFloatCard = () => (
   </GlassCard>
 );
 
-const ExamCard = () => (
+const ExamCard = ({ content }: { content: HeroContent }) => (
   <GlassCard className="-bottom-10 -right-35 w-44 hidden lg:block" delay={1.2}>
     <m.div
       animate={{ y: [0, -7, 0] }}
@@ -150,14 +124,10 @@ const ExamCard = () => (
           <BookOpen size={11} className="text-white" />
         </div>
         <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#0D1B3E]">
-          Exam Snapshot
+          {content.snapshotTitle}
         </span>
       </div>
-      {[
-        { label: "Format", value: "MCQs + Essay" },
-        { label: "Duration", value: "2h 15m" },
-        { label: "Used By", value: "UK + JGLS" },
-      ].map((item, i) => (
+      {content.snapshot.map((item, i) => (
         <div
           key={i}
           className="flex justify-between items-center py-1 border-b border-[#0D1B3E]/5 last:border-0"
@@ -174,14 +144,14 @@ const ExamCard = () => (
   </GlassCard>
 );
 
-const UniversitiesMarquee = () => (
+const UniversitiesMarquee = ({ universities }: { universities: string[] }) => (
   <div className="overflow-hidden">
     <m.div
       animate={{ x: ["0%", "-50%"] }}
       transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
       className="flex gap-6 whitespace-nowrap"
     >
-      {[...UNIVERSITIES, ...UNIVERSITIES].map((uni, i) => (
+      {[...universities, ...universities].map((uni, i) => (
         <div key={i} className="flex items-center gap-2 shrink-0">
           <GraduationCap size={11} className="text-[#C9A84C]" />
           <span className="text-[11px] font-semibold text-white/75 tracking-wide">
@@ -198,7 +168,7 @@ const UniversitiesMarquee = () => (
 // Main Component
 // ─────────────────────────────────────────────────────────────
 
-export default function HomeHero() {
+export default function HomeHero({ content }: { content: HeroContent }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -212,8 +182,12 @@ export default function HomeHero() {
       <section className="relative w-full overflow-hidden bg-[#F7F3EC] h-[100vh] max-h-[850px] min-h-[650px]">
         {/* ── Background image ── */}
         <div className="absolute inset-0">
+          {/* Self-hosted by default (rather than hotlinked from Unsplash) because it is
+              the mobile LCP element: serving it from our own origin skips a
+              cross-origin DNS + TLS handshake before the most important image on
+              the page can start loading. */}
           <Image
-            src={BG_IMAGE}
+            src={content.backgroundImage}
             alt=""
             fill
             preload
@@ -249,12 +223,12 @@ export default function HomeHero() {
               <GraduationCap size={14} className="text-[#0D1B3E]" />
             </div>
             <span className="text-white/80 text-sm font-semibold tracking-wide">
-              LNAT India
+              {content.brandLabel}
             </span>
             <div className="ml-auto">
               <Pill className="bg-[#C9A84C]/20 text-[#C9A84C] border border-[#C9A84C]/30">
                 <Star size={9} className="fill-[#C9A84C]" />
-                Updated June 2026
+                {content.updatedBadge}
               </Pill>
             </div>
           </div>
@@ -266,7 +240,7 @@ export default function HomeHero() {
               {/* Tag */}
               <div className="hero-rise mb-4" style={heroRise(0.1, { x: -20, y: 0 })}>
                 <Pill className="bg-white/10 text-white/70 border border-white/15 backdrop-blur-sm">
-                  Specialist LNAT coaching for India
+                  {content.tag}
                 </Pill>
               </div>
 
@@ -281,8 +255,7 @@ export default function HomeHero() {
                   letterSpacing: "-0.02em",
                 }}
               >
-                LNAT Coaching in India — Built Around the LNAT, and Only the
-                LNAT
+                {content.title}
               </h1>
 
               {/* Subtext */}
@@ -293,11 +266,7 @@ export default function HomeHero() {
                   fontSize: "clamp(0.8rem, 1vw, 0.93rem)",
                 }}
               >
-                One test now opens two doors from India: undergraduate law at
-                top UK universities and Jindal Global Law School. We prepare you
-                for both, with focused coaching on the reading, reasoning and
-                essay skills the LNAT actually measures — not a CLAT course with
-                an LNAT chapter bolted on.
+                {rich(content.text)}
               </p>
 
               {/* CTAs */}
@@ -314,7 +283,7 @@ export default function HomeHero() {
                     boxShadow: "0 4px 20px rgba(201,168,76,0.45)",
                   }}
                 >
-                  Free LNAT consultation
+                  {content.primaryCtaLabel}
                   <ArrowRight
                     size={14}
                     className="transition-transform duration-200 group-hover:translate-x-1"
@@ -324,13 +293,13 @@ export default function HomeHero() {
                 <button
                   onClick={() =>
                     document
-                      .getElementById("home-programmes")
+                      .getElementById(content.secondaryCtaTarget)
                       ?.scrollIntoView({ behavior: "smooth" })
                   }
                   className="group inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl font-semibold text-sm text-white border border-white/20 bg-white/8 backdrop-blur-sm hover:bg-white/15 transition-all duration-300"
                 >
                   <BookOpen size={13} className="text-[#C9A84C]" />
-                  Free Resources
+                  {content.secondaryCtaLabel}
                 </button>
               </div>
 
@@ -343,7 +312,7 @@ export default function HomeHero() {
                   <CheckCircle2 size={14} className="text-[#C9A84C]" />
                 </div>
                 <span className="text-white/50 text-[11px] font-medium ml-1">
-                  Live classes, timed mocks, essay feedback and mentor support
+                  {content.trustLine}
                 </span>
               </div>
             </div>
@@ -369,9 +338,9 @@ export default function HomeHero() {
                   }}
                 >
                   <Image
-                    loader={unsplashLoader}
-                    src={STUDENT_IMAGE}
-                    alt="Students studying for LNAT"
+                    loader={isUnsplash(content.image) ? unsplashLoader : undefined}
+                    src={content.image}
+                    alt={content.imageAlt}
                     fill
                     quality={70}
                     sizes="(min-width: 1024px) 360px, 45vw"
@@ -400,18 +369,18 @@ export default function HomeHero() {
                       </div>
                       <div>
                         <p className="text-white text-[11px] font-semibold">
-                          Section A: 42 questions
+                          {content.imageBadgeTitle}
                         </p>
                         <p className="text-white/50 text-[9px]">
-                          95 minutes, scored out of 42
+                          {content.imageBadgeText}
                         </p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <TimelineFloatCard />
-                <ExamCard />
+                <TimelineFloatCard content={content} />
+                <ExamCard content={content} />
 
                 {/* Pill top-right */}
                 <m.div
@@ -429,7 +398,7 @@ export default function HomeHero() {
                     <CheckCircle2 size={9} className="text-[#C9A84C]" />
                   </div>
                   <span className="text-[10px] font-bold text-[#0D1B3E]">
-                    One attempt per cycle
+                    {content.attemptPill}
                   </span>
                 </m.div>
               </m.div>
@@ -441,7 +410,7 @@ export default function HomeHero() {
             className="hero-rise pb-4 grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0"
             style={heroRise(0.5, { y: 20 })}
           >
-            {STATS.map((s, i) => (
+            {content.stats.map((s, i) => (
               <div
                 key={i}
                 className="rounded-xl px-4 py-2.5 flex flex-col gap-0.5"
@@ -480,7 +449,7 @@ export default function HomeHero() {
           }}
         >
           <div className="py-2.5">
-            <UniversitiesMarquee />
+            <UniversitiesMarquee universities={content.universities} />
           </div>
         </div>
       </section>

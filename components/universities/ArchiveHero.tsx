@@ -4,11 +4,19 @@ import { motion, useInView, type Variants } from "framer-motion";
 import { useRef } from "react";
 import { Info } from "lucide-react";
 import Breadcrumbs from "@/components/shared/Breadcrumbs";
+import type { UniversitiesIndexContent } from "@/app/universities/content";
+import { rich } from "@/lib/pages/rich";
 
 interface ArchiveHeroProps {
   totalUniversities: number;
   totalCountries: number;
   requiredLnatCount: number;
+  content: UniversitiesIndexContent["hero"];
+}
+
+/** A stat card's value with its {count} filled in. */
+function statValue(template: string, count: number) {
+  return template.replace(/\{count\}/g, () => String(count));
 }
 
 const fadeUp: Variants = {
@@ -49,7 +57,7 @@ function BulletItem({ text }: { text: string }) {
   return (
     <div className="flex gap-2.5 mb-2.5 items-start">
       <div className="w-1.5 h-1.5 rounded-full shrink-0 mt-[7px] bg-[#C9A84C]" />
-      <span className="text-[13px] text-gray-700 leading-relaxed">{text}</span>
+      <span className="text-[13px] text-gray-700 leading-relaxed">{rich(text)}</span>
     </div>
   );
 }
@@ -58,6 +66,7 @@ export default function ArchiveHero({
   totalUniversities,
   totalCountries,
   requiredLnatCount,
+  content,
 }: ArchiveHeroProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -83,8 +92,8 @@ export default function ArchiveHero({
       <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-10">
         <Breadcrumbs
           items={[
-            { label: "Home", href: "/" },
-            { label: "Universities", href: "/universities" },
+            { label: content.breadcrumbs.home, href: "/" },
+            { label: content.breadcrumbs.current, href: "/universities" },
           ]}
           className="mb-8"
         />
@@ -98,7 +107,7 @@ export default function ArchiveHero({
             className="lg:col-span-7 flex flex-col items-start"
           >
             <motion.div variants={fadeUp}>
-              <SectionLabel text="LNAT University Directory" />
+              <SectionLabel text={content.eyebrow} />
             </motion.div>
 
             <motion.h1
@@ -106,9 +115,9 @@ export default function ArchiveHero({
               className="font-extrabold text-[#0D1B3E] tracking-tight leading-tight mb-6
                 text-[clamp(1.9rem,4.8vw,3.8rem)]"
             >
-              LNAT Universities: <br />
+              {content.titleLead} <br />
               <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                The Complete List for 2027 Entry
+                {content.titleHighlight}
               </span>
             </motion.h1>
 
@@ -123,26 +132,18 @@ export default function ArchiveHero({
               >
                 <div className="w-[3px] h-[18px] rounded-full bg-[#0D1B3E]" />
                 <span className="text-[13px] font-bold text-[#0D1B3E]">
-                  What are LNAT Universities?
+                  {content.answerTitle}
                 </span>
               </div>
               <div className="p-5">
                 <p className="text-[14px] text-slate-500 leading-relaxed">
-                  Nine UK universities require the LNAT for undergraduate law —
-                  Oxford, Cambridge, UCL, LSE, King's College London, Durham,
-                  Bristol, Glasgow and SOAS. Internationally, IE University
-                  (Spain), NUS and SUSS (Singapore) and, in India, Jindal Global
-                  Law School (JGLS) also use it.
+                  {rich(content.answer)}
                 </p>
               </div>
             </motion.div>
 
             <motion.div variants={fadeUp} className="space-y-1">
-              {[
-                "Compare institutions by LNAT requirement and ranking",
-                "Filter globally recognized law schools by country",
-                "Shortlist universities that align with your admissions profile",
-              ].map((text, i) => (
+              {content.bullets.map((text, i) => (
                 <BulletItem key={i} text={text} />
               ))}
             </motion.div>
@@ -163,14 +164,13 @@ export default function ArchiveHero({
                   shadow-[0_16px_48px_rgba(13,27,62,0.2)] transition-transform duration-300 hover:-translate-y-1"
               >
                 <div className="text-[#C9A84C] font-extrabold text-5xl md:text-6xl tracking-tight mb-2">
-                  {totalUniversities}+
+                  {statValue(content.stats.total.value, totalUniversities)}
                 </div>
                 <div className="text-white text-[15px] font-bold mb-2">
-                  Recognized Law Schools
+                  {content.stats.total.label}
                 </div>
                 <div className="text-white/50 text-[12px] leading-relaxed max-w-[90%]">
-                  LNAT is accepted by elite institutions globally, giving Indian
-                  students a distinct competitive edge.
+                  {rich(content.stats.total.text)}
                 </div>
               </motion.div>
 
@@ -181,13 +181,13 @@ export default function ArchiveHero({
                   shadow-[0_16px_48px_rgba(13,27,62,0.2)] transition-transform duration-300 hover:-translate-y-1"
               >
                 <div className="text-[#C9A84C] font-extrabold text-3xl tracking-tight mb-1.5">
-                  {requiredLnatCount}
+                  {statValue(content.stats.required.value, requiredLnatCount)}
                 </div>
                 <div className="text-white text-[13px] font-bold mb-1">
-                  LNAT Required
+                  {content.stats.required.label}
                 </div>
                 <div className="text-white/40 text-[11px] leading-relaxed">
-                  Institutions where the test is a core admission criterion.
+                  {rich(content.stats.required.text)}
                 </div>
               </motion.div>
 
@@ -198,13 +198,13 @@ export default function ArchiveHero({
                   shadow-[0_16px_48px_rgba(13,27,62,0.2)] transition-transform duration-300 hover:-translate-y-1"
               >
                 <div className="text-[#C9A84C] font-extrabold text-3xl tracking-tight mb-1.5">
-                  {totalCountries}
+                  {statValue(content.stats.countries.value, totalCountries)}
                 </div>
                 <div className="text-white text-[13px] font-bold mb-1">
-                  Global Reach
+                  {content.stats.countries.label}
                 </div>
                 <div className="text-white/40 text-[11px] leading-relaxed">
-                  Countries represented in the official LNAT network.
+                  {rich(content.stats.countries.text)}
                 </div>
               </motion.div>
             </div>

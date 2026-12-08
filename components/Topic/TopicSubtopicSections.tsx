@@ -12,7 +12,12 @@ import {
   Layers3,
 } from "lucide-react";
 
+import type { TopicTemplateContent } from "@/app/topics/[slug]/content";
+import { plain, rich } from "@/lib/pages/rich";
 import type { IBlog, IUniversity } from "@/types/backend.types";
+
+const HL =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 export interface TopicSubtopicItem {
   title: string;
@@ -22,6 +27,7 @@ export interface TopicSubtopicItem {
 }
 
 interface TopicSubtopicSectionsProps {
+  content: TopicTemplateContent["subtopics"];
   subtopics: TopicSubtopicItem[];
 }
 
@@ -59,6 +65,7 @@ function EmptyLinkState({ label }: { label: string }) {
 }
 
 export default function TopicSubtopicSections({
+  content,
   subtopics,
 }: TopicSubtopicSectionsProps) {
   const ref = useRef<HTMLElement>(null);
@@ -107,16 +114,12 @@ export default function TopicSubtopicSections({
             variants={fadeUp}
             className="mx-auto max-w-3xl text-center lg:mx-0 lg:text-left"
           >
-            <SectionLabel text="What You'll Find Here" />
+            <SectionLabel text={content.eyebrow} />
             <h2 className="text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E]">
-              Explore this topic through{" "}
-              <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                clear sub-sections
-              </span>
+              {rich(content.heading, { hl: HL })}
             </h2>
             <p className="mt-3 text-[13px] leading-relaxed text-slate-500 sm:text-sm">
-              Each subtopic works like a guided pathway, pairing focused reading
-              with university pages so students can move from concept to action.
+              {rich(content.text)}
             </p>
           </motion.div>
 
@@ -135,7 +138,7 @@ export default function TopicSubtopicSections({
                 onClick={goToPrevious}
                 disabled={!hasMultipleSubtopics}
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-black/[0.07] bg-white text-[#0D1B3E] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#C9A84C]/40 hover:text-[#8B6914] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
-                aria-label="Show previous subtopic"
+                aria-label={plain(content.previousLabel)}
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -144,7 +147,7 @@ export default function TopicSubtopicSections({
                 onClick={goToNext}
                 disabled={!hasMultipleSubtopics}
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0D1B3E] text-white shadow-[0_10px_24px_rgba(13,27,62,0.18)] transition-all hover:-translate-y-0.5 hover:bg-[#162447] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
-                aria-label="Show next subtopic"
+                aria-label={plain(content.nextLabel)}
               >
                 <ChevronRight className="h-4 w-4 text-[#C9A84C]" />
               </button>
@@ -198,7 +201,7 @@ export default function TopicSubtopicSections({
                       <div className="mb-5 flex items-center justify-between gap-4">
                         <div className="inline-flex items-center gap-2 rounded-full border border-[#C9A84C]/20 bg-white/[0.04] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-[#E8C96A]">
                           <Layers3 className="h-3 w-3" />
-                          Subtopic {index + 1}
+                          {content.badge.replace("{n}", String(index + 1))}
                         </div>
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#C9A84C]/20 bg-[#C9A84C]/10 text-[13px] font-extrabold text-[#E8C96A]">
                           {String(index + 1).padStart(2, "0")}
@@ -217,8 +220,7 @@ export default function TopicSubtopicSections({
                         </p>
                       ) : (
                         <p className="mt-3 text-[13px] leading-relaxed text-white/55">
-                          Use the linked guides and university pages to explore
-                          this part of the topic in more detail.
+                          {rich(content.fallbackDescription)}
                         </p>
                       )}
 
@@ -229,7 +231,7 @@ export default function TopicSubtopicSections({
                             {guideCount}
                           </p>
                           <p className="mt-2 text-[9px] font-bold uppercase tracking-[0.12em] text-white/45">
-                            Guides
+                            {content.guidesCountLabel}
                           </p>
                         </div>
                         <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
@@ -238,7 +240,7 @@ export default function TopicSubtopicSections({
                             {universityCount}
                           </p>
                           <p className="mt-2 text-[9px] font-bold uppercase tracking-[0.12em] text-white/45">
-                            Universities
+                            {content.universitiesCountLabel}
                           </p>
                         </div>
                       </div>
@@ -253,7 +255,7 @@ export default function TopicSubtopicSections({
                             <BookOpenCheck className="h-4 w-4" />
                           </span>
                           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8B6914]">
-                            Related Guides
+                            {content.guidesTitle}
                           </p>
                         </div>
                         <span className="text-[11px] font-semibold text-slate-400">
@@ -276,7 +278,10 @@ export default function TopicSubtopicSections({
                                 </span>
                                 {post.readTime ? (
                                   <span className="mt-1 block text-[11px] text-slate-400">
-                                    {post.readTime} min read
+                                    {content.readTime.replace(
+                                      "{minutes}",
+                                      String(post.readTime),
+                                    )}
                                   </span>
                                 ) : null}
                               </span>
@@ -284,7 +289,7 @@ export default function TopicSubtopicSections({
                             </Link>
                           ))
                         ) : (
-                          <EmptyLinkState label="Detailed guides for this subtopic will appear here." />
+                          <EmptyLinkState label={content.emptyGuides} />
                         )}
                       </div>
                     </div>
@@ -296,7 +301,7 @@ export default function TopicSubtopicSections({
                             <GraduationCap className="h-4 w-4" />
                           </span>
                           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8B6914]">
-                            University Links
+                            {content.universitiesTitle}
                           </p>
                         </div>
                         <span className="text-[11px] font-semibold text-slate-400">
@@ -320,14 +325,14 @@ export default function TopicSubtopicSections({
                                 <span className="mt-1 block text-[11px] text-slate-400">
                                   {[university.city, university.country]
                                     .filter(Boolean)
-                                    .join(", ") || "University guide"}
+                                    .join(", ") || content.universityFallback}
                                 </span>
                               </span>
                               <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A84C] transition-transform group-hover:translate-x-1" />
                             </Link>
                           ))
                         ) : (
-                          <EmptyLinkState label="University-specific links for this subtopic will appear here." />
+                          <EmptyLinkState label={content.emptyUniversities} />
                         )}
                       </div>
                     </div>
@@ -351,7 +356,9 @@ export default function TopicSubtopicSections({
                   ? "w-8 bg-[#C9A84C]"
                   : "w-2.5 bg-[#0D1B3E]/15 hover:bg-[#0D1B3E]/30"
               }`}
-              aria-label={`Show subtopic ${index + 1}: ${subtopic.title}`}
+              aria-label={plain(content.dotLabel)
+                .replace("{n}", String(index + 1))
+                .replace("{title}", () => subtopic.title)}
               aria-current={activeIndex === index ? "true" : undefined}
             />
           ))}

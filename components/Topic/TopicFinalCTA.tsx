@@ -4,28 +4,44 @@ import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import {
   ArrowRight,
+  Compass,
   GraduationCap,
   MessageCircle,
   ShieldCheck,
   Sparkles,
+  type LucideIcon,
 } from "lucide-react";
 
+import type { TopicTemplateContent } from "@/app/topics/[slug]/content";
+import { rich } from "@/lib/pages/rich";
 import EnquiryPopupForm from "@/utils/EnquiryForm";
+
+const HL =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
+
+/** Icons a point can name (content.ts `finalCta.points[].icon`); anything else shows the sparkles. */
+const ICONS: Record<string, LucideIcon> = {
+  sparkles: Sparkles,
+  "graduation-cap": GraduationCap,
+  "shield-check": ShieldCheck,
+  compass: Compass,
+  "message-circle": MessageCircle,
+};
 
 const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(
   /\D/g,
   "",
 );
 
-const whatsappMessage = encodeURIComponent(
-  "Hi, I read an LNAT topic guide and want to start my elite law admissions journey.",
-);
+interface TopicFinalCTAProps {
+  content: TopicTemplateContent["finalCta"];
+}
 
-const whatsappHref = whatsappNumber
-  ? `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`
-  : "#";
-
-export default function TopicFinalCTA() {
+export default function TopicFinalCTA({ content }: TopicFinalCTAProps) {
+  const whatsappMessage = encodeURIComponent(content.whatsappMessage);
+  const whatsappHref = whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`
+    : "#";
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.25 });
@@ -63,35 +79,28 @@ export default function TopicFinalCTA() {
               <div className="flex items-center gap-3 justify-start">
                 <span className="h-px w-9 bg-[#C9A84C]" />
                 <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#D9C39A]">
-                  Next Step
+                  {content.eyebrow}
                 </p>
               </div>
 
               <h2 className="mt-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-[#FDFBF5] sm:text-4xl">
-                Ready to start your{" "}
-                <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                  elite law journey?
-                </span>
+                {rich(content.heading, { hl: HL })}
               </h2>
               <p className="mx-auto mt-4 max-w-3xl text-sm leading-7 text-[#C7D2DF] sm:text-base lg:mx-0">
-                You have explored the topic. Now turn that reading into a
-                focused LNAT preparation and university admissions plan with
-                expert guidance.
+                {rich(content.text)}
               </p>
 
               <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-[#D7E0EA] lg:justify-start">
-                <span className="inline-flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#C9A84C]" />
-                  Personal next-step guidance
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <GraduationCap className="h-4 w-4 text-[#C9A84C]" />
-                  LNAT + law admissions strategy
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-[#C9A84C]" />
-                  Enquiry saved in CMS
-                </span>
+                {content.points.map((point, index) => {
+                  const Icon = ICONS[point.icon] ?? Sparkles;
+
+                  return (
+                    <span key={index} className="inline-flex items-center gap-2">
+                      <Icon className="h-4 w-4 text-[#C9A84C]" />
+                      {point.text}
+                    </span>
+                  );
+                })}
               </div>
             </div>
 
@@ -101,7 +110,7 @@ export default function TopicFinalCTA() {
                 onClick={() => setIsEnquiryOpen(true)}
                 className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#D8B34F] px-6 py-3.5 text-sm font-bold text-[#0E1B2A] shadow-[0_12px_30px_rgba(201,168,76,0.22)] transition-all hover:-translate-y-0.5 hover:bg-[#E4C467] focus:outline-none focus:ring-2 focus:ring-[#F6E2A6] focus:ring-offset-2 focus:ring-offset-[#0D1B2D]"
               >
-                Open Enquiry Form
+                {content.enquiryLabel}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </button>
 
@@ -122,7 +131,7 @@ export default function TopicFinalCTA() {
                 }}
               >
                 <MessageCircle className="h-4 w-4 text-[#C9A84C]" />
-                WhatsApp Us
+                {content.whatsappLabel}
                 {hasWhatsappNumber ? (
                   <span className="absolute right-4 top-1/2 flex h-2 w-2 -translate-y-1/2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
@@ -137,7 +146,7 @@ export default function TopicFinalCTA() {
                 </p>
               ) : (
                 <p className="text-center text-[11px] leading-5 text-white/40">
-                  Share your target universities and current prep stage.
+                  {rich(content.note)}
                 </p>
               )}
             </div>

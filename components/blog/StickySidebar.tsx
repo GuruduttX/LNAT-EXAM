@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { IBlog } from "@/types/backend.types";
+import type { BlogPostTemplateContent } from "@/app/blog/[slug]/content";
 
 import StickyConsultationForm from "./StickyConsultationForm";
 
@@ -24,12 +25,17 @@ interface StickySidebarProps {
   blog: IBlog;
   tocItems: TocItem[];
   displayUpdatedAt: string | null;
+  /** Template copy every post shares (app/blog/[slug]/content.ts). */
+  content: BlogPostTemplateContent["sidebar"];
+  formContent: BlogPostTemplateContent["consultationForm"];
 }
 
 export default function StickySidebar({
   blog,
   tocItems,
   displayUpdatedAt,
+  content,
+  formContent,
 }: StickySidebarProps) {
   return (
     <motion.aside
@@ -75,7 +81,7 @@ export default function StickySidebar({
       {/* Below lg this form is rendered in the hero instead (above Quick
           Summary), since the sidebar stacks to the bottom of the page there. */}
       <div className="hidden lg:block">
-        <StickyConsultationForm />
+        <StickyConsultationForm content={formContent} />
       </div>
 
       <div className="rounded-2xl border border-[#C9A84C]/15 bg-[#0D1B3E] p-6 text-white shadow-[0_16px_40px_rgba(13,27,62,0.2)] overflow-hidden">
@@ -86,12 +92,10 @@ export default function StickySidebar({
           </div>
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              Trust + Freshness
+              {content.trust.eyebrow}
             </p>
             <p className="mt-1.5 text-[13px] leading-relaxed text-white/60">
-              Reviewed for clarity, updated for current LNAT-related guidance,
-              and connected to the wider topic hub structure for easier
-              research.
+              {content.trust.text}
             </p>
           </div>
         </div>
@@ -99,13 +103,13 @@ export default function StickySidebar({
         {/* Inner data block using standard rounded-xl and opacity layers */}
         <div className="mt-5 space-y-3 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-[13px]">
           <div className="flex items-center justify-between gap-3">
-            <span className="font-medium text-white/50">Last reviewed</span>
+            <span className="font-medium text-white/50">{content.trust.lastReviewedLabel}</span>
             <span className="font-bold text-white">
-              {displayUpdatedAt || "Recently"}
+              {displayUpdatedAt || content.trust.noDateLabel}
             </span>
           </div>
           <div className="flex items-center justify-between gap-3">
-            <span className="font-medium text-white/50">Category</span>
+            <span className="font-medium text-white/50">{content.trust.categoryLabel}</span>
             <span className="text-right font-bold text-white">
               {blog.category}
             </span>
@@ -121,17 +125,16 @@ export default function StickySidebar({
             <Download className="h-4.5 w-4.5" />
           </div>
           <h4 className="mb-1.5 text-base font-semibold text-[#0E1B2A]">
-            Free Admissions Checklist
+            {content.resource.heading}
           </h4>
           <p className="mb-4 text-sm leading-7 text-slate-600">
-            Use a structured downloadable resource alongside this article when
-            you start planning deadlines, prep blocks, and university choices.
+            {content.resource.text}
           </p>
           <Link
-            href="/free-resources"
+            href={content.resource.linkHref}
             className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#B08D4F] transition-colors hover:text-[#8E6D35]"
           >
-            Explore Resources
+            {content.resource.linkLabel}
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
@@ -141,7 +144,7 @@ export default function StickySidebar({
         href={
           blog.primaryCategorySlug
             ? `/topics/${blog.primaryCategorySlug}`
-            : "/topics"
+            : content.topicLink.fallbackHref
         }
         className="group flex items-center justify-between rounded-[24px] border border-[#D9D0C1] bg-white p-5 shadow-[0_12px_26px_rgba(20,31,45,0.05)] transition-all hover:border-[#C9A84C]/35 hover:bg-[#FCFBF8]"
       >
@@ -152,10 +155,10 @@ export default function StickySidebar({
           />
           <div>
             <p className="text-sm font-medium text-[#0E1B2A]">
-              Continue in the topic hub
+              {content.topicLink.title}
             </p>
             <p className="mt-1 text-xs uppercase tracking-[0.12em] text-slate-500">
-              Broader context and related articles
+              {content.topicLink.text}
             </p>
           </div>
         </div>

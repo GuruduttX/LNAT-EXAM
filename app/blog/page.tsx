@@ -1,4 +1,5 @@
-import { BookOpen, Compass, Sparkles } from "lucide-react";
+import type { Metadata } from "next";
+import { BookOpen, Compass, Sparkles, type LucideIcon } from "lucide-react";
 
 import FinalCTA from "@/components/Home/FinalCTA";
 import { getPublishedBlogs } from "@/services/blogService";
@@ -9,14 +10,28 @@ import BlogArchiveGrid from "@/components/BlogArchive/BlogArchiveGrid";
 import TopicHubsArchive from "@/components/TopicHub/TopicHubArchive";
 import LatestBlogsGrid from "@/components/BlogArchive/LatestBlogsGrid";
 import { createBreadcrumbSchema } from "@/lib/breadcrumbSchema";
+import { getPageContent } from "@/lib/pages/getPageContent";
+import { plain } from "@/lib/pages/rich";
+import { BLOG_INDEX_PAGE } from "./content";
 
-export const metadata = {
-  title: "LNAT Blog | Guides, Analysis, and Editorial Insights",
-  description:
-    "Explore LNAT guides, strategy articles, and university-focused insights organised into topic hubs for easier research and smarter preparation.",
-  alternates: {
-    canonical: "/blog",
-  },
+/* The static copy lives in ./content.ts (CMS "page" id "blog"); posts and topic hubs come from the database. */
+
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getPageContent(BLOG_INDEX_PAGE);
+  return {
+    title: plain(c.meta.title),
+    description: plain(c.meta.description),
+    alternates: {
+      canonical: "/blog",
+    },
+  };
+}
+
+/** Icons the "How to use this page" cards can name (content.ts `guide.items[].icon`); anything else shows a compass. */
+const GUIDE_ICONS: Record<string, LucideIcon> = {
+  compass: Compass,
+  "book-open": BookOpen,
+  sparkles: Sparkles,
 };
 
 // getPublishedBlogs sorts cornerstone posts first, which the featured pick and
@@ -76,7 +91,10 @@ async function getBlogIndexData() {
 }
 
 export default async function BlogIndexPage() {
-  const { archiveBlogs, latestBlogs, hubCards } = await getBlogIndexData();
+  const [c, { archiveBlogs, latestBlogs, hubCards }] = await Promise.all([
+    getPageContent(BLOG_INDEX_PAGE),
+    getBlogIndexData(),
+  ]);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -84,17 +102,16 @@ export default async function BlogIndexPage() {
       {
         "@type": "CollectionPage",
         "@id": "https://www.lnatexamindia.com/blog",
-        name: "LNAT Blog",
-        description:
-          "An editorial index of LNAT guides, admissions strategy, and topic-hub pathways for structured research.",
+        name: plain(c.schema.name),
+        description: plain(c.schema.description),
       },
       createBreadcrumbSchema([
-        { label: "Home", href: "/" },
-        { label: "Blog", href: "/blog" },
+        { label: plain(c.breadcrumb.home), href: "/" },
+        { label: plain(c.breadcrumb.blog), href: "/blog" },
       ]),
       {
         "@type": "ItemList",
-        name: "Published LNAT blog articles",
+        name: plain(c.schema.listName),
         itemListElement: archiveBlogs.map((blog, index) => ({
           "@type": "ListItem",
           position: index + 1,
@@ -112,72 +129,57 @@ export default async function BlogIndexPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-     <BlogArchiveHero />
+     <BlogArchiveHero content={c.hero} breadcrumb={c.breadcrumb} />
 
-      <BlogArchiveGrid blogs={archiveBlogs}/>
+      <BlogArchiveGrid blogs={archiveBlogs} content={c.archive} />
 
-     <TopicHubsArchive hubCards={hubCards}/>
+     <TopicHubsArchive hubCards={hubCards} content={c.topicHubs} />
 
-      <LatestBlogsGrid latestBlogs={latestBlogs} />
+      <LatestBlogsGrid latestBlogs={latestBlogs} content={c.latest} />
 
       <section className="px-4 pb-16 pt-4 sm:px-6 lg:px-8 lg:pb-20">
         <div className="mx-auto max-w-7xl rounded-[32px] border border-[#E4DCCF] bg-white p-8 shadow-[0_16px_36px_rgba(20,31,45,0.05)] lg:p-10">
           <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B08D4F]">
-                How to Use This Page
+                {c.guide.eyebrow}
               </p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0E1B2A]">
-                Build your LNAT reading path with intention
+                {c.guide.heading}
               </h2>
               <p className="mt-4 text-base leading-8 text-slate-600">
-                Start with a broad guide if you are learning the basics, move to
-                a topic page if you want focused research, and then use detailed
-                blog posts to answer the exact question you are working on.
+                {c.guide.text}
               </p>
             </div>
 
             <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-1">
-              {[
-                {
-                  title: "Topic pages",
-                  description: "Use for broad themes like preparation, universities, and admissions planning.",
-                  icon: Compass,
-                },
-                {
-                  title: "Detailed guides",
-                  description: "Use when you need a focused answer to one specific LNAT or admissions question.",
-                  icon: BookOpen,
-                },
-                {
-                  title: "Essential reads",
-                  description: "Use when you want the strongest starting point before building a shortlist or prep plan.",
-                  icon: Sparkles,
-                },
-              ].map((item) => (
-                <div
-                  key={item.title}
-                  className="rounded-[24px] border border-[#ECE3D5] bg-[#FCFBF8] p-5"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F7F3EC] text-[#9A7B4F]">
-                      <item.icon className="h-5 w-5" />
+              {c.guide.items.map((item, index) => {
+                const Icon = GUIDE_ICONS[item.icon] ?? Compass;
+                return (
+                  <div
+                    key={index}
+                    className="rounded-[24px] border border-[#ECE3D5] bg-[#FCFBF8] p-5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F7F3EC] text-[#9A7B4F]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <h3 className="text-lg font-semibold text-[#0E1B2A]">
+                        {item.title}
+                      </h3>
                     </div>
-                    <h3 className="text-lg font-semibold text-[#0E1B2A]">
-                      {item.title}
-                    </h3>
+                    <p className="mt-3 text-sm leading-7 text-slate-600">
+                      {item.description}
+                    </p>
                   </div>
-                  <p className="mt-3 text-sm leading-7 text-slate-600">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      <FinalCTA />
+      <FinalCTA content={c.finalCta} />
     </main>
   );
 }

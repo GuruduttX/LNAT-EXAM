@@ -9,45 +9,34 @@ import {
   GraduationCap,
   ArrowRight,
   Info,
+  type LucideIcon,
+  type LucideProps,
 } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { HomeTopContent } from "@/app/home-content/top";
 
-const steps = [
-  {
-    id: "01",
-    title: "Diagnostic",
-    description:
-      "A baseline assessment of your reading, reasoning and essay writing, and a target set against your chosen universities.",
-    icon: Target,
-  },
-  {
-    id: "02",
-    title: "Skills",
-    description:
-      "Structured work on Section A question types and Section B essay technique, with worked examples.",
-    icon: BookOpen,
-  },
-  {
-    id: "03",
-    title: "Timed practice & mocks",
-    description:
-      "Full-length, exam-condition mocks with detailed feedback to build accuracy and pacing.",
-    icon: Clock,
-  },
-  {
-    id: "04",
-    title: "Essay coaching",
-    description:
-      "Individual feedback on timed essays to sharpen argument and structure.",
-    icon: PenLine,
-  },
-  {
-    id: "05",
-    title: "Application support",
-    description:
-      "Registration, deadlines and university strategy so your score lands where it counts.",
-    icon: GraduationCap,
-  },
-];
+// Copy lives in app/home-content/top.ts (`howWePrepare`), editable through the CMS.
+type HowWePrepareContent = HomeTopContent["howWePrepare"];
+
+/** Icons the steps can name (top.ts `steps[].icon`); anything else shows a target. */
+const ICONS: Record<string, LucideIcon> = {
+  target: Target,
+  "book-open": BookOpen,
+  clock: Clock,
+  "pen-line": PenLine,
+  "graduation-cap": GraduationCap,
+  info: Info,
+};
+
+function StepIcon({ name, ...props }: { name: string } & LucideProps) {
+  const Icon = ICONS[name] ?? Target;
+  return <Icon {...props} />;
+}
+
+const DETAIL_PILL =
+  "px-3 py-1 bg-white/10 text-white text-xs font-medium rounded-full backdrop-blur-sm";
+const DETAIL_PILL_GOLD =
+  "px-3 py-1 bg-white/10 text-[#C9A84C] text-xs font-medium rounded-full backdrop-blur-sm border border-[#C9A84C]/30";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -66,7 +55,11 @@ const itemVariants: Variants = {
   },
 };
 
-export default function HowWePrepare() {
+export default function HowWePrepare({
+  content,
+}: {
+  content: HowWePrepareContent;
+}) {
   return (
     <section className="py-10 lg:py-10 bg-[#FCFBFA] border-y border-slate-200/50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
@@ -79,7 +72,7 @@ export default function HowWePrepare() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#C9A84C]/10 border border-[#C9A84C]/20 mb-6"
           >
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#C9A84C]">
-              Our Methodology
+              {content.eyebrow}
             </span>
           </m.div>
 
@@ -90,7 +83,7 @@ export default function HowWePrepare() {
             transition={{ delay: 0.1 }}
             className="text-3xl md:text-4xl lg:text-5xl font-serif text-[#0D1B3E] leading-tight mb-6"
           >
-            How We Prepare You
+            {content.title}
           </m.h2>
 
           <m.p
@@ -100,8 +93,7 @@ export default function HowWePrepare() {
             transition={{ delay: 0.2 }}
             className="text-base text-slate-600 leading-relaxed font-light"
           >
-            A structured, rigorous approach designed to build underlying
-            analytical skills rather than relying on rote memorisation[cite: 1].
+            {rich(content.text)}
           </m.p>
         </div>
 
@@ -113,9 +105,9 @@ export default function HowWePrepare() {
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
         >
-          {steps.map((step, index) => (
+          {content.steps.map((step, index) => (
             <m.div
-              key={step.id}
+              key={step.number}
               variants={itemVariants}
               className={`relative bg-white p-8 border border-slate-200/80 hover:border-[#C9A84C]/40 transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] w-[85vw] sm:w-[340px] md:w-auto flex-shrink-0 snap-center md:snap-align-none ${
                 index === 3
@@ -129,10 +121,10 @@ export default function HowWePrepare() {
             >
               <div className="flex items-start justify-between mb-6">
                 <div className="w-10 h-10 rounded-full bg-[#0D1B3E]/5 flex items-center justify-center text-[#C9A84C]">
-                  <step.icon size={20} strokeWidth={1.5} />
+                  <StepIcon name={step.icon} size={20} strokeWidth={1.5} />
                 </div>
                 <span className="text-4xl font-serif font-light text-[#0D1B3E] select-none">
-                  {step.id}
+                  {step.number}
                 </span>
               </div>
 
@@ -141,7 +133,7 @@ export default function HowWePrepare() {
               </h3>
 
               <p className="text-sm text-slate-600 leading-relaxed">
-                {step.description}
+                {step.text}
               </p>
             </m.div>
           ))}
@@ -159,30 +151,29 @@ export default function HowWePrepare() {
             <div className="flex items-center gap-2 justify-center lg:justify-start text-[#C9A84C]">
               <Info size={16} />
               <span className="text-xs font-bold uppercase tracking-wider">
-                Programme Details
+                {content.detailsLabel}
               </span>
             </div>
 
-            {/* PLACEHOLDERS: Update these with REAL details later */}
+            {/* PLACEHOLDERS: Update these with REAL details later (top.ts `details`) */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
-              <span className="px-3 py-1 bg-white/10 text-white text-xs font-medium rounded-full backdrop-blur-sm">
-                Formats: [fill data]
-              </span>
-              <span className="px-3 py-1 bg-white/10 text-white text-xs font-medium rounded-full backdrop-blur-sm">
-                Duration: [fill data]
-              </span>
-              <span className="px-3 py-1 bg-white/10 text-[#C9A84C] text-xs font-medium rounded-full backdrop-blur-sm border border-[#C9A84C]/30">
-                Price: [fill data]
-              </span>
+              {content.details.map((detail, i) => (
+                <span
+                  key={i}
+                  className={detail.gold ? DETAIL_PILL_GOLD : DETAIL_PILL}
+                >
+                  {detail.text}
+                </span>
+              ))}
             </div>
           </div>
 
           <a
-            href="#"
+            href={content.ctaHref}
             className="group relative inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-[#0D1B3E] font-medium transition-all duration-300 hover:bg-slate-50 flex-shrink-0 w-full lg:w-auto"
           >
             <span className="text-sm tracking-wide">
-              See course options & fees
+              {content.ctaLabel}
             </span>
             <ArrowRight className="w-4 h-4 text-[#C9A84C] transition-transform duration-300 group-hover:translate-x-1" />
           </a>

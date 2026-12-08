@@ -2,8 +2,22 @@
 
 import { useRef } from "react";
 import { motion, useInView, type Variants } from "framer-motion";
-import { BookOpen, FileText, CheckCircle2, Download } from "lucide-react";
+import {
+  BookOpen,
+  FileText,
+  CheckCircle2,
+  Download,
+  type LucideIcon,
+} from "lucide-react";
 import Breadcrumbs from "@/components/shared/Breadcrumbs";
+import type { FreeResourcesContent } from "@/app/free-resources/content";
+import { rich } from "@/lib/pages/rich";
+
+/** Icons the trust pills can name (content.ts `hero.pills[].icon`); anything else shows file-text. */
+const PILL_ICONS: Record<string, LucideIcon> = {
+  "file-text": FileText,
+  "check-circle": CheckCircle2,
+};
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 22 },
@@ -37,7 +51,11 @@ const float: Variants = {
   }),
 };
 
-export default function ResourcesHero() {
+export default function ResourcesHero({
+  content,
+}: {
+  content: FreeResourcesContent["hero"];
+}) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
 
@@ -62,8 +80,8 @@ export default function ResourcesHero() {
       <div className="relative z-10 mx-auto max-w-[1280px]">
         <Breadcrumbs
           items={[
-            { label: "Home", href: "/" },
-            { label: "Free Resources", href: "/free-resources" },
+            { label: content.breadcrumbHome, href: "/" },
+            { label: content.breadcrumbCurrent, href: "/free-resources" },
           ]}
           className="mb-8"
           tone="dark"
@@ -84,7 +102,7 @@ export default function ResourcesHero() {
             >
               <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
               <span className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-                Free LNAT Resources
+                {content.eyebrow}
               </span>
               <div className="h-px w-8 bg-[#C9A84C]/40" />
             </motion.div>
@@ -94,9 +112,9 @@ export default function ResourcesHero() {
               variants={fadeUp}
               className="text-center text-[clamp(1.9rem,4.8vw,3.8rem)] font-extrabold leading-tight tracking-tight text-white md:text-start"
             >
-              Free LNAT Resources for <br className="hidden lg:block" />
+              {content.titleLead}{" "}<br className="hidden lg:block" />
               <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                Indian Students
+                {content.titleHighlight}
               </span>
             </motion.h1>
 
@@ -105,9 +123,7 @@ export default function ResourcesHero() {
               variants={fadeUp}
               className="mx-auto mt-5 max-w-xl text-center text-[14px] leading-relaxed text-white/60 md:mx-0 md:text-start"
             >
-              Start preparing for free with official LNAT practice papers and
-              sample essays from lnat.ac.uk, plus our own free guides, essay
-              structure template and reading-list support.
+              {rich(content.lead)}
             </motion.p>
 
             {/* Trust Pills */}
@@ -115,14 +131,18 @@ export default function ResourcesHero() {
               variants={fadeUp}
               className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start"
             >
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-white/70 backdrop-blur-sm">
-                <FileText size={12} className="text-[#C9A84C]" />
-                Official practice links
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-white/70 backdrop-blur-sm">
-                <CheckCircle2 size={12} className="text-[#C9A84C]" />
-                Free downloadable guides
-              </span>
+              {content.pills.map((pill, i) => {
+                const Icon = PILL_ICONS[pill.icon] ?? FileText;
+                return (
+                  <span
+                    key={i}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-white/70 backdrop-blur-sm"
+                  >
+                    <Icon size={12} className="text-[#C9A84C]" />
+                    {pill.label}
+                  </span>
+                );
+              })}
             </motion.div>
           </motion.div>
 
@@ -175,23 +195,22 @@ export default function ResourcesHero() {
                 </div>
                 <div>
                   <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                    Featured Guide
+                    {content.featuredEyebrow}
                   </div>
                   <div className="mt-0.5 text-[14px] font-bold text-white">
-                    Essay Structure Template
+                    {content.featuredTitle}
                   </div>
                 </div>
               </div>
               <p className="text-[12px] leading-relaxed text-white/50">
-                A practical framework for writing clear, timed Section B
-                arguments without copying sample essays.
+                {rich(content.featuredText)}
               </p>
               <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
                 <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/40">
-                  PDF Download
+                  {content.featuredFormat}
                 </span>
                 <span className="text-[11px] font-bold text-[#E8C96A]">
-                  Free PDF
+                  {content.featuredBadge}
                 </span>
               </div>
             </motion.div>

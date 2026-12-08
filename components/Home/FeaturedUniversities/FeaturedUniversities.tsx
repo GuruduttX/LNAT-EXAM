@@ -2,7 +2,15 @@
 
 import React, { useRef } from "react";
 import { m, useInView, Variants } from "framer-motion";
-import { ShieldCheck, MapPin, Trophy, CalendarClock } from "lucide-react";
+import {
+  ShieldCheck,
+  MapPin,
+  Trophy,
+  CalendarClock,
+  type LucideIcon,
+} from "lucide-react";
+import { plain, rich } from "@/lib/pages/rich";
+import type { HomeBottomContent } from "@/app/home-content/bottom";
 
 // --- Subcomponent Imports ---
 import SectionHeading from "./SectionHeading";
@@ -11,6 +19,18 @@ import UniversityGrid, {
   type FeaturedUniversityCardData,
 } from "./UniversityGrid";
 import UniversityMeta, { MetaItem } from "./UniversityMeta";
+
+// Copy lives in app/home-content/bottom.ts (`featuredUniversities`), editable
+// through the CMS. The grid's cards are the featured universities from the database.
+type FeaturedUniversitiesContent = HomeBottomContent["featuredUniversities"];
+
+/** Icons a spotlight meta item can name (`spotlight.meta[].icon`); anything else shows the shield. */
+const META_ICONS: Record<string, LucideIcon> = {
+  "shield-check": ShieldCheck,
+  "map-pin": MapPin,
+  trophy: Trophy,
+  "calendar-clock": CalendarClock,
+};
 
 // --- Animation Variants ---
 
@@ -41,31 +61,24 @@ const fadeUpVariants: Variants = {
 
 interface FeaturedUniversitiesProps {
   universities: FeaturedUniversityCardData[];
+  content: FeaturedUniversitiesContent;
 }
 
 export default function FeaturedUniversities({
   universities,
+  content: c,
 }: FeaturedUniversitiesProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-5% 0px" });
 
   // Dedicated Metadata for the Oxford Visual Highlight Panel
-  const oxfordMeta: MetaItem[] = [
-    {
-      id: "ox-lnat",
-      icon: ShieldCheck,
-      label: "LNAT Required",
-      isHighlight: true,
-    },
-    { id: "ox-loc", icon: MapPin, label: "Oxford", value: "UK" },
-    { id: "ox-rank", icon: Trophy, label: "World Rank", value: "#1 Law" },
-    {
-      id: "ox-date",
-      icon: CalendarClock,
-      label: "Deadlines Apply",
-      value: "Oct 15",
-    },
-  ];
+  const oxfordMeta: MetaItem[] = c.spotlight.meta.map((item, i) => ({
+    id: `spotlight-${i}`,
+    icon: META_ICONS[item.icon] ?? ShieldCheck,
+    label: item.label,
+    value: item.value || undefined,
+    isHighlight: item.highlight || undefined,
+  }));
 
   return (
     <section
@@ -84,9 +97,9 @@ export default function FeaturedUniversities({
         {/* 1. Header Area - Compact positioning */}
         <m.div variants={fadeUpVariants} className="mb-10 md:mb-12">
           <SectionHeading
-            badge="Featured Institutions"
-            title="Explore Premier LNAT Law Schools"
-            description="The Law National Aptitude Test is the key benchmark used by global tier-one institutions to select exceptional talent for their highly competitive undergraduate law cohorts."
+            badge={c.badge}
+            title={rich(c.heading)}
+            description={c.description}
             align="center"
           />
         </m.div>
@@ -95,19 +108,21 @@ export default function FeaturedUniversities({
         <m.div variants={fadeUpVariants} className="mb-10 md:mb-12">
           <div className="flex flex-col gap-4">
             <UniversityHeroCard
-              name="University of Oxford"
-              location="Oxford, United Kingdom"
-              description="Consistently ranked as the world’s premier center for legal scholarship, Oxford requires a commanding performance in both Sections A and B of the LNAT to clear its rigorous pre-interview screening thresholds."
-              imageUrl="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=2070&auto=format&fit=crop"
-              ranking="#1 Globally"
-              lnatRequired={true}
-              ctaText="Examine Entry Benchmarks"
+              name={c.spotlight.name}
+              location={c.spotlight.location}
+              description={c.spotlight.description}
+              imageUrl={c.spotlight.image}
+              imageAlt={plain(c.spotlight.imageAlt)}
+              ranking={c.spotlight.ranking || undefined}
+              lnatRequired={c.spotlight.showRequiredBadge}
+              requiredLabel={c.requiredLabel}
+              ctaText={c.spotlight.ctaLabel}
             />
 
             {/* Embedded Premium Institutional Meta bar directly below the Hero Card for added data structure */}
             <div className="w-full bg-white rounded-xl border border-[#0F172A]/5 p-4 flex items-center justify-between shadow-[0_2px_12px_-4px_rgba(0,0,0,0.02)]">
               <span className="text-xs font-serif text-[#0F172A] hidden sm:inline">
-                Faculty of Law Admissions Parameters
+                {c.spotlight.metaTitle}
               </span>
               <UniversityMeta
                 items={oxfordMeta}
@@ -122,12 +137,12 @@ export default function FeaturedUniversities({
           <div className="flex flex-col gap-6">
             <div className="flex items-center gap-4">
               <h4 className="text-xs font-medium tracking-[0.15em] uppercase text-[#0F172A]/60">
-                Consortium Partners & Participating Institutions
+                {c.gridTitle}
               </h4>
               <div className="flex-grow h-[1px] bg-[#0F172A]/5" />
             </div>
 
-            <UniversityGrid universities={universities} />
+            <UniversityGrid universities={universities} labels={c} />
           </div>
         </m.div>
       </m.div>

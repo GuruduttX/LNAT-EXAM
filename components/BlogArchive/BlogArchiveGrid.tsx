@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Clock, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { IBlog } from "@/types/backend.types";
+import { BLOG_INDEX_DEFAULTS, type BlogIndexContent } from "@/app/blog/content";
 
 // ─────────────────────────────────────────────────────────────
 // Types
@@ -12,15 +13,22 @@ import { IBlog } from "@/types/backend.types";
 
 
 
+type ArchiveContent = BlogIndexContent["archive"];
+
 interface BlogArchiveGridProps {
   blogs: IBlog[];
+  /** Copy around the grid; topic hub pages also render this grid, so it falls back to the /blog defaults. */
+  content?: ArchiveContent;
 }
 
 // ─────────────────────────────────────────────────────────────
 // Component
 // ─────────────────────────────────────────────────────────────
 
-export default function BlogArchiveGrid({ blogs }: BlogArchiveGridProps) {
+export default function BlogArchiveGrid({
+  blogs,
+  content = BLOG_INDEX_DEFAULTS.archive,
+}: BlogArchiveGridProps) {
   // --- Responsive Pagination State ---
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -109,16 +117,14 @@ export default function BlogArchiveGrid({ blogs }: BlogArchiveGridProps) {
           <div className="mb-3 flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-[#C9A84C]" />
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#C9A84C]">
-              Start Here
+              {content.eyebrow}
             </span>
           </div>
           <h2 className="mb-4 text-[clamp(1.5rem,3.5vw,2.5rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] max-w-2xl">
-            Start with our most important guides
+            {content.heading}
           </h2>
           <p className="max-w-2xl text-[14px] leading-relaxed text-slate-500 md:text-[15px]">
-            If you are new to the LNAT, begin here. These articles give you the
-            clearest overview of the exam, the admissions context, and how to
-            structure your preparation.
+            {content.intro}
           </p>
         </div>
 
@@ -134,7 +140,7 @@ export default function BlogArchiveGrid({ blogs }: BlogArchiveGridProps) {
               className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8"
             >
               {currentBlogs.map((blog) => (
-                <BlogCard key={blog.slug} blog={blog} />
+                <BlogCard key={blog.slug} blog={blog} content={content} />
               ))}
             </motion.div>
           </AnimatePresence>
@@ -153,7 +159,7 @@ export default function BlogArchiveGrid({ blogs }: BlogArchiveGridProps) {
                 size={16}
                 className="transition-transform group-hover:-translate-x-1"
               />
-              Previous
+              {content.previousLabel}
             </button>
 
             {/* Page Numbers */}
@@ -192,7 +198,7 @@ export default function BlogArchiveGrid({ blogs }: BlogArchiveGridProps) {
               disabled={currentPage === totalPages}
               className="group flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-bold tracking-wide text-[#0D1B3E] transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-black/[0.03]"
             >
-              Next
+              {content.nextLabel}
               <ArrowRight
                 size={16}
                 className="transition-transform group-hover:translate-x-1"
@@ -209,7 +215,7 @@ export default function BlogArchiveGrid({ blogs }: BlogArchiveGridProps) {
 // Sub-component: BlogCard
 // ─────────────────────────────────────────────────────────────
 
-function BlogCard({ blog }: { blog: IBlog }) {
+function BlogCard({ blog, content }: { blog: IBlog; content: ArchiveContent }) {
     const formatDate = (dateString: string) => {
       const date = new Date(dateString);
       return date.toLocaleDateString("en-GB", {
@@ -233,7 +239,7 @@ function BlogCard({ blog }: { blog: IBlog }) {
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-tr from-[#0A1628] to-[#162447]">
-            <span className="text-[40px] font-serif text-white/10">LNAT</span>
+            <span className="text-[40px] font-serif text-white/10">{content.imagePlaceholder}</span>
           </div>
         )}
 
@@ -272,7 +278,7 @@ function BlogCard({ blog }: { blog: IBlog }) {
           href={`/blog/${blog.slug}`}
           className="mt-auto inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0D1B3E] transition-colors group-hover:text-[#C9A84C]"
         >
-          Read Article
+          {content.readMoreLabel}
           <ChevronRight
             size={14}
             className="transition-transform group-hover:translate-x-1"

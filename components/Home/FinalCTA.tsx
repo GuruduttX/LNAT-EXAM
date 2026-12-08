@@ -11,6 +11,18 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { unsplashLoader } from "@/lib/unsplashLoader";
+import { rich } from "@/lib/pages/rich";
+import {
+  HOME_BOTTOM_DEFAULTS,
+  type HomeBottomContent,
+} from "@/app/home-content/bottom";
+
+// Copy lives in app/home-content/bottom.ts (`finalCta`), editable through the CMS.
+// Pages pass their token-filled copy as `content` (the blog index has its own copy).
+type FinalCTAContent = HomeBottomContent["finalCta"];
+
+/** Unsplash photos go through their own resizer; anything else uses next/image's. */
+const isUnsplash = (src: string) => /^https:\/\/images\.unsplash\.com\//.test(src);
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -32,7 +44,12 @@ const itemVariants: Variants = {
   },
 };
 
-export default function FinalCTA() {
+export default function FinalCTA({
+  content = HOME_BOTTOM_DEFAULTS.finalCta,
+}: {
+  content?: FinalCTAContent;
+}) {
+  const c = content;
   return (
     <section className="relative w-full overflow-hidden bg-[#070B14] flex items-center justify-center py-20 md:py-28 min-h-120">
       {/* Cinematic Background Image */}
@@ -42,15 +59,17 @@ export default function FinalCTA() {
         transition={{ duration: 1.5, ease: "easeOut" }}
         className="absolute inset-0 z-0"
       >
-        <Image
-          loader={unsplashLoader}
-          src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f"
-          alt="Historic university architecture"
-          fill
-          quality={50}
-          sizes="100vw"
-          className="object-cover object-center opacity-40"
-        />
+        {c.image && (
+          <Image
+            loader={isUnsplash(c.image) ? unsplashLoader : undefined}
+            src={c.image}
+            alt={c.imageAlt}
+            fill
+            quality={50}
+            sizes="100vw"
+            className="object-cover object-center opacity-40"
+          />
+        )}
       </m.div>
 
       {/* Premium Deep Navy Overlay */}
@@ -73,7 +92,7 @@ export default function FinalCTA() {
               strokeWidth={2}
             />
             <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.2em] text-[#C8AA76]">
-              Your Future Starts Here
+              {c.badge}
             </span>
           </div>
         </m.div>
@@ -81,15 +100,14 @@ export default function FinalCTA() {
         {/* Emotional Heading */}
         <m.div variants={itemVariants}>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#FDFCFB] leading-[1.15] mb-5 tracking-tight">
-            Ready to start?
+            {rich(c.heading)}
           </h2>
         </m.div>
 
         {/* Supporting Description */}
         <m.div variants={itemVariants}>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl mx-auto mb-10 font-light">
-            Book a free consultation and we'll map your LNAT plan around your
-            target universities and deadline[cite: 1].
+            {rich(c.text)}
           </p>
         </m.div>
 
@@ -99,11 +117,11 @@ export default function FinalCTA() {
           className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
         >
           <Link
-            href="/contact"
+            href={c.primaryHref}
             className="group relative inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 bg-[#FDFCFB] text-[#070B14] overflow-hidden transition-all duration-300 hover:bg-white hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(253,252,251,0.15)]"
           >
             <span className="text-sm font-medium tracking-wide">
-              Book a free LNAT consultation
+              {c.primaryLabel}
             </span>
             <ArrowRight
               className="w-4 h-4 text-[#9A7B4F] transition-transform duration-300 group-hover:translate-x-1"
@@ -112,7 +130,7 @@ export default function FinalCTA() {
           </Link>
 
           <Link
-            href="#exam-timeline"
+            href={c.secondaryHref}
             className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 bg-transparent border border-white/20 text-[#FDFCFB] transition-all duration-300 hover:bg-white/5 hover:border-white/40"
           >
             <BookOpen
@@ -120,19 +138,19 @@ export default function FinalCTA() {
               strokeWidth={1.5}
             />
             <span className="text-sm font-medium tracking-wide">
-              Explore Timeline
+              {c.secondaryLabel}
             </span>
           </Link>
 
           <a
-            href="https://wa.me/9479982443"
+            href={c.whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
             className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 bg-[#0D1B3E] border border-[#C8AA76]/30 text-[#C8AA76] transition-all duration-300 hover:bg-[#15293e]"
           >
             <MessageCircle className="w-4 h-4" strokeWidth={1.5} />
             <span className="text-sm font-medium tracking-wide">
-              WhatsApp an Expert
+              {c.whatsappLabel}
             </span>
           </a>
         </m.div>
@@ -142,14 +160,14 @@ export default function FinalCTA() {
           variants={itemVariants}
           className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 opacity-75"
         >
-          <div className="flex items-center gap-2 text-slate-300 text-xs tracking-wide">
-            <ShieldCheck size={14} className="text-[#C8AA76]" /> Official 2026
-            Curriculum
-          </div>
-          <div className="flex items-center gap-2 text-slate-300 text-xs tracking-wide">
-            <ShieldCheck size={14} className="text-[#C8AA76]" /> 95% Top-Tier
-            Placement Rate
-          </div>
+          {c.trustPoints.map((point, i) => (
+            <div
+              key={i}
+              className="flex items-center gap-2 text-slate-300 text-xs tracking-wide"
+            >
+              <ShieldCheck size={14} className="text-[#C8AA76]" /> {point}
+            </div>
+          ))}
         </m.div>
       </m.div>
     </section>

@@ -5,12 +5,27 @@ import Link from "next/link";
 import { ArrowRight, Globe2, GraduationCap, MapPin } from "lucide-react";
 
 import { IUniversity } from "@/types/backend.types";
+import type { UniversitiesIndexContent } from "@/app/universities/content";
 
 interface UniversityCardProps {
   university: IUniversity;
+  /** The card's fixed labels (content.ts `directory.card`); {requirement}, {year} and {name} are filled in here. */
+  content: UniversitiesIndexContent["directory"]["card"];
 }
 
-export default function UniversityCard({ university }: UniversityCardProps) {
+/** Fills `{key}` placeholders in a label with this card's values. */
+function fill(template: string, values: Record<string, unknown>) {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    Object.prototype.hasOwnProperty.call(values, key)
+      ? String(values[key] ?? "")
+      : match,
+  );
+}
+
+export default function UniversityCard({
+  university,
+  content,
+}: UniversityCardProps) {
   const imageUrl =
     university.cardImage?.url ||
     university.gallery?.campusImages?.[0]?.url ||
@@ -49,7 +64,9 @@ export default function UniversityCard({ university }: UniversityCardProps) {
           {/* Top Left Pills */}
           <div className="absolute left-4 top-4 flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold text-white/70 backdrop-blur-sm">
-              LNAT {university.lnatRequirement}
+              {fill(content.requirementLabel, {
+                requirement: university.lnatRequirement,
+              })}
             </span>
             {university.globalRanking ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A84C]/20 bg-[#C9A84C]/[0.15] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#E8C96A] backdrop-blur-sm">
@@ -61,7 +78,7 @@ export default function UniversityCard({ university }: UniversityCardProps) {
           {/* Bottom Left Title over Image */}
           <div className="absolute inset-x-0 bottom-0 p-5">
             <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              University Guide
+              {content.eyebrow}
             </p>
             <h3 className="text-xl font-bold tracking-tight text-white drop-shadow-md">
               {university.name}
@@ -80,7 +97,9 @@ export default function UniversityCard({ university }: UniversityCardProps) {
             {university.established ? (
               <span className="flex items-center gap-1.5">
                 <GraduationCap size={13} className="text-[#C9A84C]" />
-                Est. {university.established}
+                {fill(content.establishedLabel, {
+                  year: university.established,
+                })}
               </span>
             ) : null}
           </div>
@@ -89,7 +108,7 @@ export default function UniversityCard({ university }: UniversityCardProps) {
           <p className="line-clamp-3 text-[13px] leading-relaxed text-slate-500">
             {university.excerpt40to60 ||
               university.shortDescription ||
-              `Explore admissions strategy, city life, rankings, and LNAT guidance for ${university.name}.`}
+              fill(content.fallbackDescription, { name: university.name })}
           </p>
 
           {/* Bottom Data & Footer Wrapper (Pushed to bottom via mt-auto) */}
@@ -98,15 +117,15 @@ export default function UniversityCard({ university }: UniversityCardProps) {
             <div className="grid grid-cols-2 gap-3 rounded-xl border border-black/[0.04] bg-[#F7F3EC] p-4">
               <div>
                 <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                  Law Ranking
+                  {content.lawRankingLabel}
                 </p>
                 <p className="mt-1 text-[13px] font-bold text-[#0D1B3E]">
-                  {university.lawSchoolRanking || "Top law school"}
+                  {university.lawSchoolRanking || content.lawRankingFallback}
                 </p>
               </div>
               <div>
                 <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                  Location
+                  {content.locationLabel}
                 </p>
                 <p className="mt-1 truncate text-[13px] font-bold text-[#0D1B3E]">
                   {university.city || university.location}
@@ -117,7 +136,7 @@ export default function UniversityCard({ university }: UniversityCardProps) {
             {/* Footer CTA */}
             <div className="mt-5 flex items-center justify-between border-t border-black/[0.05] pt-4">
               <span className="inline-flex items-center gap-2 text-[13px] font-bold text-[#0D1B3E] transition-colors duration-200 group-hover:text-[#C9A84C]">
-                View full profile
+                {content.linkLabel}
                 <ArrowRight
                   size={14}
                   className="transition-transform duration-200 group-hover:translate-x-1"

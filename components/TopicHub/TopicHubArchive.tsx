@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { IBlog } from "@/types/backend.types";
+import { rich } from "@/lib/pages/rich";
+import type { BlogIndexContent } from "@/app/blog/content";
 
 // ─────────────────────────────────────────────────────────────
 // Types
@@ -29,8 +31,11 @@ export interface HubCardData {
   relatedBlogs: RelatedBlog[];
 }
 
+type TopicHubsContent = BlogIndexContent["topicHubs"];
+
 interface TopicHubsArchiveProps {
   hubCards?: HubCardData[];
+  content: TopicHubsContent;
 }
 
 // Helper to format category slugs for the pill
@@ -44,6 +49,7 @@ const formatCategoryName = (slug: string) => {
 
 export default function TopicHubsArchive({
   hubCards = [],
+  content,
 }: TopicHubsArchiveProps) {
   // --- Responsive Pagination State ---
   const [mounted, setMounted] = useState(false);
@@ -134,20 +140,16 @@ export default function TopicHubsArchive({
           <div className="mb-3 flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-[#C9A84C]" />
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#C9A84C]">
-              Browse By Topic
+              {content.eyebrow}
             </span>
           </div>
           <h2 className="mb-4 text-[clamp(1.5rem,3.5vw,2.5rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] max-w-2xl">
-            Explore the part of the{" "}
-            <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-              LNAT journey
-            </span>{" "}
-            you need most.
+            {rich(content.heading, {
+              hl: "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent",
+            })}
           </h2>
           <p className="max-w-2xl text-[14px] leading-relaxed text-slate-500 md:text-[15px]">
-            Some students need exam strategy, others need university research,
-            and others need admissions planning. Use these topic pages to stay
-            focused and discover related guides more quickly.
+            {content.intro}
           </p>
         </div>
 
@@ -163,7 +165,7 @@ export default function TopicHubsArchive({
               className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8"
             >
               {currentHubs.map((hub) => (
-                <HubCardItem key={hub.category.slug} hub={hub} />
+                <HubCardItem key={hub.category.slug} hub={hub} content={content} />
               ))}
             </motion.div>
           </AnimatePresence>
@@ -181,7 +183,7 @@ export default function TopicHubsArchive({
                 size={16}
                 className="transition-transform group-hover:-translate-x-1"
               />
-              Previous
+              {content.previousLabel}
             </button>
 
             <div className="flex items-center gap-1.5">
@@ -215,7 +217,7 @@ export default function TopicHubsArchive({
               disabled={currentPage === totalPages}
               className="group flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-bold tracking-wide text-[#0D1B3E] transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-black/[0.03]"
             >
-              Next
+              {content.nextLabel}
               <ArrowRight
                 size={16}
                 className="transition-transform group-hover:translate-x-1"
@@ -232,7 +234,13 @@ export default function TopicHubsArchive({
 // Sub-component: HubCardItem
 // ─────────────────────────────────────────────────────────────
 
-export function HubCardItem({ hub }: { hub: HubCardData }) {
+export function HubCardItem({
+  hub,
+  content,
+}: {
+  hub: HubCardData;
+  content: TopicHubsContent;
+}) {
   const { category, relatedBlogs } = hub;
 
   return (
@@ -269,7 +277,7 @@ export function HubCardItem({ hub }: { hub: HubCardData }) {
               <Compass size={16} strokeWidth={2} />
             </div>
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-              Topic Hub
+              {content.cardLabel}
             </span>
           </div>
           {/* Ghost Meta Tag moved to top to save vertical footer space */}
@@ -289,7 +297,7 @@ export function HubCardItem({ hub }: { hub: HubCardData }) {
         {/* Inner Box: Popular Guides (Pushes footer down) */}
         <div className="mb-6 flex-1 rounded-xl border border-black/[0.04] bg-[#FDFBF7] p-4">
           <p className="mb-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#0D1B3E]">
-            <BookOpen size={14} className="text-[#C9A84C]" /> Popular Guides
+            <BookOpen size={14} className="text-[#C9A84C]" /> {content.guidesLabel}
           </p>
 
           <div className="flex flex-col gap-1.5">
@@ -307,7 +315,7 @@ export function HubCardItem({ hub }: { hub: HubCardData }) {
             ))}
             {relatedBlogs.length === 0 && (
               <p className="text-[12px] italic text-slate-400">
-                Guides coming soon...
+                {content.noGuides}
               </p>
             )}
           </div>
@@ -319,7 +327,7 @@ export function HubCardItem({ hub }: { hub: HubCardData }) {
             href={`/topics/${category.slug}`}
             className="group/btn flex w-full items-center justify-center gap-2 rounded-xl bg-[#0D1B3E] px-6 py-3.5 text-[13px] font-bold text-white transition-all duration-300 hover:bg-[#162447] hover:shadow-md"
           >
-            Explore Topic
+            {content.buttonLabel}
             <ArrowRight
               size={14}
               className="transition-transform group-hover/btn:translate-x-1"

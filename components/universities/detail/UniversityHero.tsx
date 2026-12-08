@@ -22,12 +22,16 @@ import {
 } from "lucide-react";
 
 import { IMediaAsset, IUniversity } from "@/types/backend.types";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
 
 // ─────────────────────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────────────────────
 interface UniversityHeroProps {
   university: IUniversity;
+  /** Shared template copy (app/universities/[slug]/content.ts). */
+  content: UniversityTemplateContent["hero"];
+  breadcrumb: UniversityTemplateContent["breadcrumb"];
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -102,10 +106,13 @@ function ThumbnailStrip({
   images,
   current,
   onSelect,
+  imageLabel,
 }: {
   images: IMediaAsset[];
   current: number;
   onSelect: (i: number) => void;
+  /** Fallback aria-label, "{n}" is the image number. */
+  imageLabel: string;
 }) {
   // Show max 5 thumbnails, always centred around current
   const visible = images.slice(0, 5);
@@ -118,7 +125,9 @@ function ThumbnailStrip({
             key={img.url}
             type="button"
             onClick={() => onSelect(i)}
-            aria-label={img.alt || `Image ${i + 1}`}
+            aria-label={
+              img.alt || imageLabel.replace("{n}", () => String(i + 1))
+            }
             className="relative overflow-hidden rounded-xl border-2 transition-all duration-300 shrink-0"
             style={{
               width: isActive ? 68 : 52,
@@ -147,7 +156,11 @@ function ThumbnailStrip({
 // ─────────────────────────────────────────────────────────────
 // Main Component
 // ─────────────────────────────────────────────────────────────
-export default function UniversityHero({ university }: UniversityHeroProps) {
+export default function UniversityHero({
+  university,
+  content,
+  breadcrumb,
+}: UniversityHeroProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-6% 0px" });
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -220,17 +233,17 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
               text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400"
           >
             <Link
-              href="/"
+              href={breadcrumb.homeHref}
               className="transition-colors hover:text-[#C9A84C]"
             >
-              Home
+              {breadcrumb.homeLabel}
             </Link>
             <ChevronRight size={11} className="text-slate-300" />
             <Link
-              href="/universities"
+              href={breadcrumb.universitiesHref}
               className="transition-colors hover:text-[#C9A84C]"
             >
-              Universities
+              {breadcrumb.universitiesLabel}
             </Link>
             <ChevronRight size={11} className="text-slate-300" />
             <span className="text-[#0D1B3E]">
@@ -258,7 +271,10 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
               px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8B6914]"
             >
               <ShieldCheck size={11} className="text-[#C9A84C]" />
-              LNAT {university.lnatRequirement}
+              {content.lnatBadge.replace(
+                "{value}",
+                () => university.lnatRequirement ?? "",
+              )}
             </span>
 
             {university.established && (
@@ -280,7 +296,7 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
               text-[10px] font-bold uppercase tracking-[0.2em] text-[#C9A84C]"
           >
             <span className="h-px w-8 bg-[#C9A84C]/40" />
-            {university.hero?.eyebrow || "Oxford Guide"}
+            {university.hero?.eyebrow || content.eyebrowFallback}
           </motion.p>
 
           {/* H1 */}
@@ -312,7 +328,7 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
                 text-[9px] font-bold uppercase tracking-[0.18em] text-[#8B6914]"
               >
                 <Sparkles size={12} />
-                Why this university stands out
+                {content.specialLabel}
               </div>
               <p className="text-[13px] leading-relaxed text-slate-700">
                 {specialSummary}
@@ -328,7 +344,7 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
             className="flex flex-col gap-3 sm:flex-row mb-8"
           >
             <Link
-              href={university.hero?.primaryCTA?.href || "#admissions"}
+              href={university.hero?.primaryCTA?.href || content.primaryCtaHref}
               className="group inline-flex items-center justify-center gap-2.5
                 rounded-xl px-6 py-3 text-sm font-bold text-[#0D1B3E]
                 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
@@ -338,7 +354,7 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
                 boxShadow: "0 4px 20px rgba(201,168,76,0.4)",
               }}
             >
-              {university.hero?.primaryCTA?.label || "Review Admissions Fit"}
+              {university.hero?.primaryCTA?.label || content.primaryCtaLabel}
               <ArrowRight
                 size={14}
                 className="transition-transform duration-200 group-hover:translate-x-1"
@@ -346,13 +362,16 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
             </Link>
 
             <Link
-              href={university.hero?.secondaryCTA?.href || "/universities"}
+              href={
+                university.hero?.secondaryCTA?.href || content.secondaryCtaHref
+              }
               className="inline-flex items-center justify-center gap-2.5
                 rounded-xl border border-[#0D1B3E]/12 bg-[#0D1B3E]/[0.04]
                 px-6 py-3 text-sm font-bold text-[#0D1B3E]
                 transition-all duration-300 hover:bg-[#0D1B3E]/[0.09]"
             >
-              {university.hero?.secondaryCTA?.label || "Compare Universities"}
+              {university.hero?.secondaryCTA?.label ||
+                content.secondaryCtaLabel}
             </Link>
           </motion.div>
 
@@ -374,7 +393,10 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
             {university.globalRanking && (
               <span className="inline-flex items-center gap-1.5">
                 <Star size={13} className="text-[#C9A84C]" />
-                {university.globalRanking} globally
+                {content.globalRank.replace(
+                  "{value}",
+                  () => university.globalRanking,
+                )}
               </span>
             )}
           </motion.div>
@@ -454,7 +476,7 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
               {/* Name + location */}
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] mb-1">
-                  {university.hero?.eyebrow || "University Overview"}
+                  {university.hero?.eyebrow || content.panelEyebrowFallback}
                 </p>
                 <h2 className="text-white font-extrabold text-xl leading-tight truncate">
                   {university.shortName || university.name}
@@ -474,6 +496,7 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
                     images={images}
                     current={currentIndex}
                     onSelect={setCurrentIndex}
+                    imageLabel={content.imageLabel}
                   />
                 </div>
               )}
@@ -487,7 +510,9 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
                     key={`${img.url}-dot-${i}`}
                     type="button"
                     onClick={() => setCurrentIndex(i)}
-                    aria-label={`Image ${i + 1}`}
+                    aria-label={content.imageLabel.replace("{n}", () =>
+                      String(i + 1),
+                    )}
                     className="rounded-full transition-all duration-300"
                     style={{
                       width: i === currentIndex ? 28 : 8,
@@ -530,7 +555,7 @@ export default function UniversityHero({ university }: UniversityHeroProps) {
                 </div>
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-white/50 mb-0.5">
-                    Target LNAT Score
+                    {content.targetScoreLabel}
                   </p>
                   <p className="text-white font-extrabold text-[15px] leading-none">
                     {university.admissions.targetLNATScore}

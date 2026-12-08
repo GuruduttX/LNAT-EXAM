@@ -21,6 +21,8 @@ export interface FeaturedUniversityCardData {
 
 interface UniversityGridProps {
   universities: FeaturedUniversityCardData[];
+  /** Card labels; cardImageAlt fills {name} with the university's name. */
+  labels?: { requiredLabel: string; cardLinkLabel: string; cardImageAlt: string };
 }
 
 // --- Animation Variants ---
@@ -38,7 +40,7 @@ const gridVariants = {
 
 // --- Component ---
 
-export default function UniversityGrid({ universities }: UniversityGridProps) {
+export default function UniversityGrid({ universities, labels }: UniversityGridProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: true, margin: "-10% 0px" });
 
@@ -61,6 +63,9 @@ export default function UniversityGrid({ universities }: UniversityGridProps) {
             lnatRequired={uni.lnatRequired !== false}
             href={`/universities/${uni.slug}`}
             delay={index * 0.1}
+            requiredLabel={labels?.requiredLabel}
+            linkLabel={labels?.cardLinkLabel}
+            imageAlt={labels?.cardImageAlt.replace(/\{name\}/g, uni.name)}
           />
         </div>
       ))}

@@ -3,6 +3,11 @@
 import { useRef } from "react";
 import { motion, useInView, type Variants } from "framer-motion";
 import { CheckCircle2 } from "lucide-react"; // Fallback icon
+import { rich } from "@/lib/pages/rich";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
+
+const GOLD_GRADIENT =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 interface WhyChooseItem {
   title: string;
@@ -16,6 +21,8 @@ interface UniversityWhyChooseProps {
     shortName?: string;
     whyChooseThisUniversity?: WhyChooseItem[];
   };
+  /** Shared template copy (app/universities/[slug]/content.ts); {shortName} already filled in. */
+  content: UniversityTemplateContent["whyChoose"];
 }
 
 // Design System Variants
@@ -41,6 +48,7 @@ const stagger: Variants = {
 
 export default function UniversityWhyChoose({
   university,
+  content,
 }: UniversityWhyChooseProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -48,8 +56,6 @@ export default function UniversityWhyChoose({
   const items = university.whyChooseThisUniversity;
 
   if (!items || items.length === 0) return null;
-
-  const displayName = university.shortName || university.name;
 
   return (
     <section
@@ -77,7 +83,7 @@ export default function UniversityWhyChoose({
           >
             <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
             <span className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-              Why Choose
+              {content.eyebrow}
             </span>
             <div className="h-px w-8 bg-[#C9A84C]/40" />
           </motion.div>
@@ -86,11 +92,7 @@ export default function UniversityWhyChoose({
             variants={fadeUp}
             className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] md:text-start"
           >
-            Why study at{" "}
-            <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-              {displayName}
-            </span>
-            ?
+            {rich(content.heading, { hl: GOLD_GRADIENT })}
           </motion.h2>
         </motion.div>
 

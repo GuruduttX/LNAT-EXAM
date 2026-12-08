@@ -3,6 +3,11 @@
 import { useRef } from "react";
 import { motion, useInView, type Variants } from "framer-motion";
 import { BookOpenCheck, Building2, GraduationCap, Layers3 } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
+
+const GOLD_GRADIENT =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 interface FeatureBlock {
   title: string;
@@ -21,6 +26,8 @@ interface UniversityAcademicStrengthsProps {
       standoutPrograms?: string[];
     };
   };
+  /** Shared template copy (app/universities/[slug]/content.ts); {name} already filled in. */
+  content: UniversityTemplateContent["academicStrengths"];
 }
 
 const fadeUp: Variants = {
@@ -67,6 +74,7 @@ function StrengthCard({
 
 export default function UniversityAcademicStrengths({
   university,
+  content,
 }: UniversityAcademicStrengthsProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -75,15 +83,15 @@ export default function UniversityAcademicStrengths({
   const cardItems = [
     ...(strengths?.academicStrengths || []).map((item) => ({
       item,
-      label: "Academic strength",
+      label: content.academicStrengthLabel,
     })),
     ...(strengths?.facultyHighlights || []).map((item) => ({
       item,
-      label: "Faculty highlight",
+      label: content.facultyHighlightLabel,
     })),
     ...(strengths?.notableFacilities || []).map((item) => ({
       item,
-      label: "Facility",
+      label: content.facilityLabel,
     })),
   ];
 
@@ -117,7 +125,7 @@ export default function UniversityAcademicStrengths({
             >
               <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
               <span className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-                Academic Profile
+                {content.eyebrow}
               </span>
               <div className="h-px w-8 bg-[#C9A84C]/40" />
             </motion.div>
@@ -125,10 +133,7 @@ export default function UniversityAcademicStrengths({
               variants={fadeUp}
               className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] md:text-start"
             >
-              What strengthens{" "}
-              <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                the law experience
-              </span>
+              {rich(content.heading, { hl: GOLD_GRADIENT })}
             </motion.h2>
 
             {strengths?.teachingStyle ? (
@@ -140,7 +145,7 @@ export default function UniversityAcademicStrengths({
                   <GraduationCap size={20} />
                 </div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                  Teaching style
+                  {content.teachingStyleLabel}
                 </p>
                 <p className="mt-3 text-[14px] leading-7 text-white/78">
                   {strengths.teachingStyle}
@@ -157,7 +162,7 @@ export default function UniversityAcademicStrengths({
               >
                 <div className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
                   <Layers3 size={14} />
-                  Standout programs
+                  {content.standoutProgramsLabel}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {strengths.standoutPrograms.map((program) => (
@@ -193,8 +198,7 @@ export default function UniversityAcademicStrengths({
               >
                 <BookOpenCheck className="mb-4 text-[#C9A84C]" size={22} />
                 <p className="text-[14px] leading-7 text-slate-600">
-                  Academic highlights for {university.name} will appear here
-                  once the CMS fields are completed.
+                  {content.emptyText}
                 </p>
               </motion.div>
             )}

@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 
 import LeadCaptureModal from "./LeadCaptureModal";
+import type { FreeResourcesContent } from "@/app/free-resources/content";
+import { rich } from "@/lib/pages/rich";
 
 // 1. Map to your Mongoose Schema
 export interface IResource {
@@ -38,7 +40,12 @@ export interface IResource {
 
 interface ResourcesClientProps {
   resources: IResource[];
+  content: FreeResourcesContent["library"];
+  modalContent: FreeResourcesContent["leadModal"];
 }
+
+/** Value of the first filter tab (every resource); its label is content.allLabel. */
+const ALL = "__all__";
 
 // 2. Framer Motion Variants
 const fadeUp: Variants = {
@@ -76,17 +83,21 @@ const getIconComponent = (iconName?: string) => {
 };
 
 // Utility to format Mongoose fileBytes
-const formatBytes = (bytes?: number) => {
-  if (!bytes) return "PDF";
+const formatBytes = (bytes: number | undefined, fallback: string) => {
+  if (!bytes) return fallback;
   const mb = bytes / (1024 * 1024);
   return `${mb.toFixed(1)} MB`;
 };
 
-export default function ResourcesClient({ resources = [] }: ResourcesClientProps) {
+export default function ResourcesClient({
+  resources = [],
+  content,
+  modalContent,
+}: ResourcesClientProps) {
   const [selectedResource, setSelectedResource] = useState<IResource | null>(
     null,
   );
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState(ALL);
 
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -99,14 +110,14 @@ export default function ResourcesClient({ resources = [] }: ResourcesClientProps
     const catSet = new Set(
       publishedResources.map((r) => r.category).filter(Boolean),
     );
-    return ["All", ...Array.from(catSet).sort()];
+    return [ALL, ...Array.from(catSet).sort()];
   }, [resources]);
 
   // Filter resources based on active tab
   const filteredResources = useMemo(() => {
     return resources.filter((resource) => {
       if (resource.status !== "published") return false;
-      return activeCategory === "All" || resource.category === activeCategory;
+      return activeCategory === ALL || resource.category === activeCategory;
     });
   }, [activeCategory, resources]);
 
@@ -143,16 +154,15 @@ export default function ResourcesClient({ resources = [] }: ResourcesClientProps
             <div className="mb-3 flex items-center justify-center gap-2 md:justify-start">
               <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
               <span className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-                Library Directory
+                {content.eyebrow}
               </span>
               <div className="h-px w-8 bg-[#C9A84C]/40" />
             </div>
 
             <h2 className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] md:text-start">
-              Browse by strategic{" "}
-              <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                category
-              </span>
+              {rich(content.heading, {
+                hl: "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent",
+              })}
             </h2>
           </div>
 
@@ -174,7 +184,7 @@ export default function ResourcesClient({ resources = [] }: ResourcesClientProps
                         : "none",
                     }}
                   >
-                    {category}
+                    {category === ALL ? content.allLabel : category}
                   </button>
                 );
               })}
@@ -226,18 +236,18 @@ export default function ResourcesClient({ resources = [] }: ResourcesClientProps
                     <div className="mt-6 flex items-center justify-between border-t border-black/[0.05] pt-4">
                       <div className="flex flex-col">
                         <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                          Format
+                          {content.formatLabel}
                         </span>
                         <span className="mt-0.5 text-[12px] font-bold text-[#0D1B3E]">
-                          {resource.fileFormat?.toUpperCase() || "PDF"} •{" "}
-                          {formatBytes(resource.fileBytes)}
+                          {resource.fileFormat?.toUpperCase() || content.formatFallback} •{" "}
+                          {formatBytes(resource.fileBytes, content.sizeFallback)}
                         </span>
                       </div>
 
                       {/* Ghost CTA Button from Design System */}
                       <button className="inline-flex items-center gap-1.5 rounded-xl bg-[#F7F3EC] px-4 py-2 text-[12px] font-bold text-[#0D1B3E] transition-colors duration-300 group-hover:bg-[#0D1B3E] group-hover:text-white">
                         <Lock size={12} className="text-[#C9A84C]" />
-                        Access
+                        {content.accessLabel}
                       </button>
                     </div>
                   </div>
@@ -253,6 +263,7 @@ export default function ResourcesClient({ resources = [] }: ResourcesClientProps
         isOpen={!!selectedResource}
         onClose={handleCloseModal}
         resource={selectedResource}
+        content={modalContent}
       />
     </section>
   );

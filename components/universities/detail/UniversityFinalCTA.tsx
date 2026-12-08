@@ -4,12 +4,19 @@ import { useRef } from "react";
 import Link from "next/link";
 import { motion, useInView, type Variants } from "framer-motion";
 import { ArrowRight, MessageCircle, ShieldCheck } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
+
+const GOLD_GRADIENT =
+  "bg-linear-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 interface UniversityFinalCTAProps {
   university: {
     name: string;
     shortName?: string;
   };
+  /** Shared template copy (app/universities/[slug]/content.ts); {shortName} already filled in. */
+  content: UniversityTemplateContent["cta"];
 }
 
 // Design System: Framer Motion Variants
@@ -34,12 +41,10 @@ const stagger: Variants = {
 };
 
 export default function UniversityFinalCTA({
-  university,
+  content,
 }: UniversityFinalCTAProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
-
-  const displayName = university.shortName || university.name;
 
   return (
     <section
@@ -78,28 +83,23 @@ export default function UniversityFinalCTA({
             <div className="mb-4 flex items-center justify-center gap-3 md:justify-start">
               <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
               <p className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-                Need Guidance?
+                {content.eyebrow}
               </p>
               <div className="h-px w-8 bg-[#C9A84C]/40" />
             </div>
 
             <h2 className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-white md:text-start">
-              Build a smarter LNAT strategy for{" "}
-              <span className="bg-linear-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                {displayName}
-              </span>
+              {rich(content.heading, { hl: GOLD_GRADIENT })}
             </h2>
 
             <p className="mx-auto mt-5 max-w-xl text-center text-[14px] leading-relaxed text-white/60 md:mx-0 md:text-start">
-              Use this profile as your starting point, then map your LNAT
-              preparation, admissions narrative, and university shortlist around
-              your real targets with our expert advisors.
+              {content.text}
             </p>
 
             {/* Trust Indicator */}
             <div className="mt-6 flex items-center justify-center gap-2 text-[11px] font-semibold text-white/40 md:justify-start">
               <ShieldCheck size={14} className="text-[#C9A84C]" />
-              <span>100% Free Initial Consultation</span>
+              <span>{content.trustNote}</span>
             </div>
           </div>
 
@@ -107,7 +107,7 @@ export default function UniversityFinalCTA({
           <div className="flex w-full shrink-0 flex-col gap-4 md:w-[320px]">
             {/* Primary Action: Lead Form / Consultation */}
             <Link
-              href="/consultation" // Adjust to your actual enquiry form route
+              href={content.primaryHref}
               className="group flex w-full items-center justify-center gap-2.5 rounded-xl px-6 py-4 text-[14px] font-bold text-[#0D1B3E] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
               style={{
                 background:
@@ -115,7 +115,7 @@ export default function UniversityFinalCTA({
                 boxShadow: "0 4px 20px rgba(201,168,76,0.45)",
               }}
             >
-              Get Expert Guidance
+              {content.primaryLabel}
               <ArrowRight
                 size={16}
                 className="transition-transform duration-200 group-hover:translate-x-1"
@@ -124,14 +124,14 @@ export default function UniversityFinalCTA({
 
             {/* Secondary Action: WhatsApp (Design System Ghost Button + Live Dot) */}
             <a
-              href="https://wa.me/9479982443" // Replace with your actual WhatsApp link
+              href={content.whatsappHref}
               target="_blank"
               rel="noreferrer"
               className="group relative flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/20 bg-white/[0.05] px-6 py-4 text-[14px] font-bold text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/10 active:scale-[0.98]"
             >
               {/* WhatsApp specific Icon mapping */}
               <MessageCircle size={16} className="text-[#C9A84C]" />
-              Connect on WhatsApp
+              {content.whatsappLabel}
               {/* Pulsing "Live" indicator to increase conversion */}
               <span className="absolute right-4 top-1/2 flex h-2 w-2 -translate-y-1/2 items-center justify-center">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span>
@@ -140,7 +140,7 @@ export default function UniversityFinalCTA({
             </a>
 
             <p className="mt-1 text-center text-[10px] font-semibold text-white/30">
-              Avg. reply time: under 2 hours
+              {content.replyNote}
             </p>
           </div>
         </div>

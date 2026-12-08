@@ -24,6 +24,12 @@ export interface UniversityCardProps {
   href?: string;
   /** Optional delay for entrance animation stagger */
   delay?: number;
+  /** Text of the "LNAT Required" badge */
+  requiredLabel?: string;
+  /** Text of the footer link label */
+  linkLabel?: string;
+  /** Alt text of the image (defaults to "<name> campus") */
+  imageAlt?: string;
 }
 
 // --- Animation Variants ---
@@ -52,6 +58,9 @@ export default function UniversityCard({
   lnatRequired = true,
   href = "#",
   delay = 0,
+  requiredLabel = "LNAT Required",
+  linkLabel = "Explore Details",
+  imageAlt,
 }: UniversityCardProps) {
   return (
     <m.a
@@ -70,7 +79,7 @@ export default function UniversityCard({
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0F172A]/5">
         <Image
           src={imageUrl}
-          alt={`${name} campus`}
+          alt={imageAlt ?? `${name} campus`}
           fill
           sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"
           className="w-full h-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105"
@@ -90,7 +99,7 @@ export default function UniversityCard({
           {lnatRequired && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#0F172A]/90 backdrop-blur-sm text-[10px] font-medium tracking-[0.1em] uppercase text-white shadow-sm">
               <ShieldCheck size={12} strokeWidth={2} className="text-[#C4A47C]" />
-              LNAT Required
+              {requiredLabel}
             </span>
           )}
         </div>
@@ -123,7 +132,7 @@ export default function UniversityCard({
         {/* Editorial Footer / CTA */}
         <div className="pt-4 mt-auto border-t border-[#0F172A]/5 flex items-center justify-between group-hover:border-[#C4A47C]/20 transition-colors duration-500">
           <span className="text-xs font-medium tracking-[0.15em] uppercase text-[#0F172A] group-hover:text-[#C4A47C] transition-colors duration-500">
-            Explore Details
+            {linkLabel}
           </span>
           <div className="w-8 h-8 rounded-full flex items-center justify-center bg-[#FDFBF7] text-[#0F172A] transition-all duration-500 group-hover:bg-[#C4A47C] group-hover:text-white">
             <ArrowRight size={14} strokeWidth={2} className="transition-transform duration-500 group-hover:translate-x-0.5" />

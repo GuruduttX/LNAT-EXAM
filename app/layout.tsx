@@ -10,6 +10,8 @@ import Navbar from "@/utils/Navbar";
 import Footer from "@/utils/Footer";
 import FloatingWhatsAppButton from "@/components/shared/FloatingWhatsAppButton";
 import MotionProvider from "@/components/shared/MotionProvider";
+import { SITE_CHROME_PAGE } from "@/utils/siteChrome.content";
+import { getPageContent } from "@/lib/pages/getPageContent";
 
 
 const playfair = Playfair_Display({
@@ -65,11 +67,15 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://lnatexamindia.com"),
 };
 
-export default function RootLayout({
+// The site-wide blocks' copy (header menu, footer, WhatsApp button) is the CMS
+// "site-chrome" page (utils/siteChrome.content.ts), read once here and handed to
+// each block. A save there refreshes every page. The blocks render nothing on /admin.
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const chrome = await getPageContent(SITE_CHROME_PAGE);
   return (
     <html
       lang="en"
@@ -77,10 +83,14 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col overflow-x-clip bg-[#fbfaf7] text-[#0e1b2a]">
         <MotionProvider>
-          <Navbar />
+          <Navbar
+            nav={chrome.nav}
+            universityMenu={chrome.universityMenu}
+            content={chrome.header}
+          />
           {children}
-          <FloatingWhatsAppButton />
-          <Footer />
+          <FloatingWhatsAppButton content={chrome.whatsappButton} />
+          <Footer content={chrome.footer} />
         </MotionProvider>
       </body>
     </html>

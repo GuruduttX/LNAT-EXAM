@@ -11,9 +11,12 @@ import {
 
 import UniversityCard from "./UniversityCard";
 import { IUniversity } from "@/types/backend.types";
+import type { UniversitiesIndexContent } from "@/app/universities/content";
+import { rich } from "@/lib/pages/rich";
 
 interface ArchiveClientProps {
   universities: IUniversity[];
+  content: UniversitiesIndexContent["directory"];
 }
 
 const fadeUp: Variants = {
@@ -36,7 +39,10 @@ const stagger: Variants = {
   },
 };
 
-export default function ArchiveClient({ universities }: ArchiveClientProps) {
+export default function ArchiveClient({
+  universities,
+  content,
+}: ArchiveClientProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeRegion, setActiveRegion] = useState("All");
   const ref = useRef<HTMLElement>(null);
@@ -92,37 +98,33 @@ export default function ArchiveClient({ universities }: ArchiveClientProps) {
             <div className="mb-3 flex items-center justify-center gap-2 md:justify-start">
               <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
               <span className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-                Directory
+                {content.eyebrow}
               </span>
               <div className="h-px w-8 bg-[#C9A84C]/40" />
             </div>
 
             {/* Heading */}
             <h2 className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] md:text-start">
-              The complete list of{" "}
-              <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                LNAT universities
-              </span>
+              {rich(content.heading, {
+                hl: "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent",
+              })}
             </h2>
 
             <p className="mx-auto mt-4 max-w-xl text-center text-[14px] leading-relaxed text-slate-500 md:mx-0 md:text-start">
-              The LNAT is required by a fixed group of universities under the
-              LNAT Consortium and delivered by Pearson VUE. Each uses your score
-              differently — some read the Section B essay, others use only
-              Section A — so your strategy should follow your shortlist.
+              {rich(content.intro)}
             </p>
           </div>
 
           {/* Search Input */}
           <div className="w-full lg:max-w-sm">
             <label className="mb-2 block text-center text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 md:text-start">
-              Search universities
+              {content.searchLabel}
             </label>
             <div className="relative">
               <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C9A84C]" />
               <input
                 type="text"
-                placeholder="Oxford, London, Bristol..."
+                placeholder={content.searchPlaceholder}
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 className="w-full rounded-xl border border-black/[0.07] bg-[#F7F3EC] py-3.5 pl-11 pr-4 text-[13px] text-[#0D1B3E] outline-none transition-all duration-300 focus:border-[#C9A84C]/50 focus:bg-white focus:shadow-[0_4px_20px_rgba(201,168,76,0.1)] placeholder:text-slate-400"
@@ -159,7 +161,7 @@ export default function ArchiveClient({ universities }: ArchiveClientProps) {
                     : "border border-black/[0.07] bg-white text-slate-500 hover:-translate-y-0.5 hover:border-[#C9A84C]/40 hover:text-[#0D1B3E] hover:shadow-sm"
                 }`}
               >
-                {region}
+                {region === "All" ? content.allRegionsLabel : region}
               </button>
             );
           })}
@@ -181,7 +183,10 @@ export default function ArchiveClient({ universities }: ArchiveClientProps) {
                   key={university.slug || university.name}
                   variants={fadeUp}
                 >
-                  <UniversityCard university={university} />
+                  <UniversityCard
+                    university={university}
+                    content={content.card}
+                  />
                 </motion.div>
               ))}
             </motion.div>
@@ -198,11 +203,10 @@ export default function ArchiveClient({ universities }: ArchiveClientProps) {
                 <Search size={20} />
               </div>
               <p className="text-center text-[15px] font-bold text-[#0D1B3E]">
-                No universities match your filters.
+                {content.emptyTitle}
               </p>
               <p className="mt-2 text-center text-[13px] text-slate-500 max-w-sm">
-                Try adjusting your search term or selecting a different
-                geographic region.
+                {rich(content.emptyText)}
               </p>
               <button
                 type="button"
@@ -213,7 +217,7 @@ export default function ArchiveClient({ universities }: ArchiveClientProps) {
                 className="mt-6 inline-flex items-center gap-2 rounded-xl border border-black/[0.07] bg-white px-5 py-2 text-[12px] font-bold text-[#0D1B3E] transition-all hover:bg-slate-50 hover:shadow-sm active:scale-95"
               >
                 <X size={14} className="text-[#C9A84C]" />
-                Clear search and filters
+                {content.clearLabel}
               </button>
             </motion.div>
           )}

@@ -20,6 +20,13 @@ import {
   UsersRound,
   Wifi,
 } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
+
+type StudentExperienceCopy = UniversityTemplateContent["studentExperience"];
+
+const GOLD_GRADIENT =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 interface MediaAsset {
   url: string;
@@ -48,6 +55,8 @@ interface UniversityStudentExperienceProps {
       academicImages?: MediaAsset[];
     };
   };
+  /** Shared template copy (app/universities/[slug]/content.ts); {name} already filled in. */
+  content: StudentExperienceCopy;
 }
 
 const fadeUp: Variants = {
@@ -64,7 +73,13 @@ const stagger: Variants = {
   visible: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
 };
 
-function ImageCarousel({ images }: { images: MediaAsset[] }) {
+function ImageCarousel({
+  images,
+  content,
+}: {
+  images: MediaAsset[];
+  content: StudentExperienceCopy;
+}) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const activeImage = images[currentIndex];
 
@@ -91,7 +106,7 @@ function ImageCarousel({ images }: { images: MediaAsset[] }) {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(201,168,76,0.16),transparent_32%)]" />
         <Images className="relative mb-5 text-[#C9A84C]" size={34} />
         <p className="relative max-w-sm text-[22px] font-extrabold leading-tight text-white md:text-[24px]">
-          Student-life images can be added from the university CMS gallery.
+          {content.emptyImages}
         </p>
       </div>
     );
@@ -134,7 +149,7 @@ function ImageCarousel({ images }: { images: MediaAsset[] }) {
               type="button"
               onClick={goToPrevious}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#0A1628]/70 text-white backdrop-blur-md transition-colors hover:bg-[#C9A84C] hover:text-[#0D1B3E] sm:h-10 sm:w-10"
-              aria-label="Previous student life image"
+              aria-label={content.previousImageLabel}
             >
               <ChevronLeft size={18} />
             </button>
@@ -142,7 +157,7 @@ function ImageCarousel({ images }: { images: MediaAsset[] }) {
               type="button"
               onClick={goToNext}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#0A1628]/70 text-white backdrop-blur-md transition-colors hover:bg-[#C9A84C] hover:text-[#0D1B3E] sm:h-10 sm:w-10"
-              aria-label="Next student life image"
+              aria-label={content.nextImageLabel}
             >
               <ChevronRight size={18} />
             </button>
@@ -152,11 +167,10 @@ function ImageCarousel({ images }: { images: MediaAsset[] }) {
         <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5 md:p-6">
           <div className="max-w-full rounded-[20px] border border-white/10 bg-[#0A1628]/72 p-4 backdrop-blur-md md:max-w-md md:rounded-[24px] md:p-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              Student-life snapshot
+              {content.snapshotLabel}
             </p>
             <p className="mt-3 break-words text-[13px] leading-6 text-white/82 md:text-[14px] md:leading-7">
-              {activeImage.caption ||
-                "A visual glimpse of the atmosphere around campus, academics, and student life."}
+              {activeImage.caption || content.captionFallback}
             </p>
           </div>
         </div>
@@ -177,7 +191,9 @@ function ImageCarousel({ images }: { images: MediaAsset[] }) {
                     ? "border-[#C9A84C] opacity-100"
                     : "border-white/15 opacity-60 hover:opacity-90"
                 }`}
-                aria-label={`Show student life image ${index + 1}`}
+                aria-label={content.showImageLabel.replace("{n}", () =>
+                  String(index + 1),
+                )}
               >
                 <Image
                   src={image.url}
@@ -235,6 +251,7 @@ function ExperienceCardItem({
 
 export default function UniversityStudentExperience({
   university,
+  content,
 }: UniversityStudentExperienceProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -246,27 +263,27 @@ export default function UniversityStudentExperience({
 
   const cards: ExperienceCard[] = [
     {
-      label: "Campus atmosphere",
+      label: content.campusAtmosphereLabel,
       text: experience?.campusAtmosphere,
       icon: Sparkles,
     },
     {
-      label: "Societies & clubs",
+      label: content.societiesAndClubsLabel,
       text: experience?.societiesAndClubs,
       icon: UsersRound,
     },
     {
-      label: "Accommodation",
+      label: content.accommodationLabel,
       text: experience?.accommodation,
       icon: Home,
     },
     {
-      label: "International support",
+      label: content.internationalSupportLabel,
       text: experience?.internationalStudentSupport,
       icon: Wifi,
     },
     {
-      label: "Life outside class",
+      label: content.lifeOutsideClassLabel,
       text: experience?.lifeOutsideClassroom,
       icon: Building2,
     },
@@ -298,7 +315,7 @@ export default function UniversityStudentExperience({
             >
               <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
               <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                Student Experience
+                {content.eyebrow}
               </span>
               <div className="h-px w-8 bg-[#C9A84C]/40" />
             </motion.div>
@@ -306,18 +323,14 @@ export default function UniversityStudentExperience({
               variants={fadeUp}
               className="text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E]"
             >
-              A more human view of{" "}
-              <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                student life
-              </span>
+              {rich(content.heading, { hl: GOLD_GRADIENT })}
             </motion.h2>
           </div>
           <motion.p
             variants={fadeUp}
             className="min-w-0 break-words text-[14px] leading-7 text-slate-600 lg:max-w-2xl"
           >
-            Use these notes to understand the atmosphere, support, housing, and
-            life beyond lectures before shortlisting {university.name}.
+            {content.intro}
           </motion.p>
         </motion.div>
 
@@ -334,14 +347,16 @@ export default function UniversityStudentExperience({
             <div className="mb-4 flex min-w-0 items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-                  Field notes
+                  {content.fieldNotesLabel}
                 </p>
                 <p className="mt-1 break-words text-[13px] text-slate-500">
-                  Scroll through the student-life details
+                  {content.fieldNotesHint}
                 </p>
               </div>
               <span className="shrink-0 rounded-full border border-[#0D1B3E]/10 bg-white px-3 py-1 text-[11px] font-bold text-[#0D1B3E]">
-                {cards.length} notes
+                {content.notesCount.replace("{count}", () =>
+                  String(cards.length),
+                )}
               </span>
             </div>
 
@@ -360,7 +375,7 @@ export default function UniversityStudentExperience({
               </motion.div>
             ) : (
               <p className="rounded-[24px] border border-black/[0.07] bg-white p-5 text-[14px] leading-7 text-slate-600">
-                Student-life notes can be added from the university CMS.
+                {content.emptyNotes}
               </p>
             )}
           </motion.div>
@@ -369,7 +384,7 @@ export default function UniversityStudentExperience({
             variants={fadeUp}
             className="order-1 w-full max-w-full min-w-0 lg:order-2"
           >
-            <ImageCarousel images={images} />
+            <ImageCarousel images={images} content={content} />
           </motion.div>
         </motion.div>
       </div>

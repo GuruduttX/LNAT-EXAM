@@ -10,6 +10,8 @@ import { getFeaturedUniversities } from "@/services/universityService";
 import { getPublishedCategoriesBySlugs } from "@/services/categoryService";
 import { createHomePageSchema } from "@/lib/homePageSchema";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getPageContent } from "@/lib/pages/getPageContent";
+import { HOME_PAGE } from "./content";
 import HowWePrepare from "@/components/Home/HowWePrepare";
 import MeetYourMentor from "@/components/Home/MeetYourMentor";
 import FreeResourcesIndex from "@/components/Home/FreeResourcesIndex";
@@ -50,44 +52,36 @@ const poppins = Poppins({
   weight: ["300", "400", "500", "600", "700", "800"],
 });
 
-const title = "LNAT Coaching in India | LNAT Exam Preparation & Classes";
-const description =
-  "Expert LNAT coaching in India for Oxford, Cambridge, UCL, LSE & JGLS law admissions. Section A drills, essay feedback & full mock tests. Talk to a mentor on WhatsApp.";
-
-// Change these slugs whenever you want different topic hubs on the home page.
-const homeTopicHubSlugs = [
-  "lnat-guide",
-  "lnat-preparation",
-  "uk-law-universities",
-  "law-admissions",
-];
-
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: {
-    canonical: getSiteUrl(),
-  },
-  openGraph: {
-    type: "website",
-    url: getSiteUrl(),
-    title,
-    description,
-    siteName: "LNAT Exam India",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { meta } = await getPageContent(HOME_PAGE);
+  return {
+    title: meta.title,
+    description: meta.description,
+    alternates: {
+      canonical: getSiteUrl(),
+    },
+    openGraph: {
+      type: "website",
+      url: getSiteUrl(),
+      title: meta.title,
+      description: meta.description,
+      siteName: "LNAT Exam India",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: meta.title,
+      description: meta.description,
+    },
+  };
+}
 
 export default async function Home() {
+  const c = await getPageContent(HOME_PAGE);
   const [universityDocuments, topicHubDocuments] = await Promise.all([
     getFeaturedUniversities(6),
-    getPublishedCategoriesBySlugs(homeTopicHubSlugs),
+    getPublishedCategoriesBySlugs(c.topicHubSlugs),
   ]);
   const universities = universityDocuments.map(
     (university): FeaturedUniversityCardData => ({
@@ -137,7 +131,7 @@ export default async function Home() {
       };
     },
   );
-  const structuredData = createHomePageSchema(universities);
+  const structuredData = createHomePageSchema(universities, c.faqPreview.faqs);
 
   return (
     <main>
@@ -152,19 +146,19 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <HomeHero />
-      <TrustedUniversities />
-      <LNATOverview />
-      <HowWePrepare />
-      <FreeResourcesIndex />
-      <MeetYourMentor />
-      <ExamPattern />
-      <LNATTimeline />
-      <FeaturedUniversities universities={universities} />
-      <TopicHubsPreview topicHubs={topicHubs} />
-      <WhyChooseUs />
-      <FAQPreview />
-      <FinalCTA />
+      <HomeHero content={c.hero} />
+      <TrustedUniversities content={c.trustedUniversities} />
+      <LNATOverview content={c.overview} />
+      <HowWePrepare content={c.howWePrepare} />
+      <FreeResourcesIndex content={c.freeResources} />
+      <MeetYourMentor content={c.mentor} />
+      <ExamPattern content={c.examPattern} />
+      <LNATTimeline content={c.timeline} />
+      <FeaturedUniversities universities={universities} content={c.featuredUniversities} />
+      <TopicHubsPreview topicHubs={topicHubs} content={c.topicHubs} />
+      <WhyChooseUs content={c.whyChooseUs} />
+      <FAQPreview content={c.faqPreview} />
+      <FinalCTA content={c.finalCta} />
     </main>
   );
 }

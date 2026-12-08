@@ -15,6 +15,11 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
+
+const GOLD_GRADIENT =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 interface UniversityDirectAnswersProps {
   university: {
@@ -27,6 +32,8 @@ interface UniversityDirectAnswersProps {
       whatKindOfStudentFits?: string;
     };
   };
+  /** Shared template copy (app/universities/[slug]/content.ts); {name} already filled in. */
+  content: UniversityTemplateContent["directAnswers"];
 }
 
 interface AnswerItem {
@@ -56,6 +63,7 @@ const stagger: Variants = {
 
 export default function UniversityDirectAnswers({
   university,
+  content,
 }: UniversityDirectAnswersProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -79,26 +87,29 @@ export default function UniversityDirectAnswers({
   const directAnswers = university.directAnswers;
   const answers: AnswerItem[] = [
     {
-      label: "What makes it special?",
+      label: content.whatIsSpecialLabel,
       answer: directAnswers?.whatIsSpecial,
       icon: Sparkles,
     },
     {
-      label: "Why study law here?",
+      label: content.whyStudyLawHereLabel,
       answer: directAnswers?.whyStudyLawHere,
       icon: GraduationCap,
     },
     {
-      label: "Does it require LNAT?",
+      label: content.doesItRequireLNATLabel,
       answer:
         directAnswers?.doesItRequireLNAT ||
         (university.lnatRequirement
-          ? `LNAT status for this university: ${university.lnatRequirement}.`
+          ? content.lnatFallback.replace(
+              "{value}",
+              () => university.lnatRequirement ?? "",
+            )
           : undefined),
       icon: ShieldCheck,
     },
     {
-      label: "Best-fit student",
+      label: content.whatKindOfStudentFitsLabel,
       answer: directAnswers?.whatKindOfStudentFits,
       icon: UserCheck,
     },
@@ -124,7 +135,7 @@ export default function UniversityDirectAnswers({
           >
             <div className="h-px w-8 bg-[#C9A84C]/40" />
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              Direct Answers
+              {content.eyebrow}
             </span>
             <div className="h-px w-8 bg-[#C9A84C]/40" />
           </motion.div>
@@ -132,17 +143,13 @@ export default function UniversityDirectAnswers({
             variants={fadeUp}
             className="text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E]"
           >
-            Quick answers about{" "}
-            <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-              {university.name}
-            </span>
+            {rich(content.heading, { hl: GOLD_GRADIENT })}
           </motion.h2>
           <motion.p
             variants={fadeUp}
             className="mx-auto mt-4 max-w-2xl text-[14px] leading-relaxed text-slate-600"
           >
-            These short answers are written for students, search engines, and AI
-            answer engines that need clear context before the deeper page content.
+            {content.intro}
           </motion.p>
         </motion.div>
 
@@ -180,7 +187,7 @@ export default function UniversityDirectAnswers({
                     onClick={() => setActive(item)}
                     className="mt-3 self-end text-[12px] font-bold uppercase tracking-[0.12em] text-[#C9A84C] transition-colors hover:text-[#a8862f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/50"
                   >
-                    Read more
+                    {content.readMoreLabel}
                   </button>
                 )}
               </motion.article>
@@ -226,7 +233,7 @@ export default function UniversityDirectAnswers({
                 <button
                   type="button"
                   onClick={() => setActive(null)}
-                  aria-label="Close"
+                  aria-label={content.closeLabel}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#0D1B3E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/50"
                 >
                   <X size={18} />

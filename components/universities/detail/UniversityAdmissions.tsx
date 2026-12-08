@@ -17,6 +17,11 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { rich } from "@/lib/pages/rich";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
+
+const GOLD_GRADIENT =
+  "bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent";
 
 interface PolicyCard {
   title: string;
@@ -47,6 +52,8 @@ interface UniversityAdmissionsProps {
       essayConsidered?: boolean;
     };
   };
+  /** Shared template copy (app/universities/[slug]/content.ts); {name} already filled in. */
+  content: UniversityTemplateContent["admissions"];
 }
 
 // Design System Variants
@@ -66,6 +73,7 @@ const stagger: Variants = {
 
 export default function UniversityAdmissions({
   university,
+  content,
 }: UniversityAdmissionsProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -89,17 +97,17 @@ export default function UniversityAdmissions({
   const { admissions, lnatRequirement, applicationDeadline } = university;
   const policyCards: PolicyCard[] = [
     {
-      title: "Essay policy",
+      title: content.essayPolicyLabel,
       text: admissions?.essayPolicy,
       icon: FileText,
     },
     {
-      title: "Required qualifications",
+      title: content.requiredQualificationsLabel,
       text: admissions?.requiredQualifications,
       icon: CheckCircle2,
     },
     {
-      title: "Deadline notes",
+      title: content.deadlineNotesLabel,
       text: admissions?.deadlinesNotes,
       icon: Calendar,
     },
@@ -141,7 +149,7 @@ export default function UniversityAdmissions({
           >
             <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
             <span className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] md:text-start">
-              Admissions
+              {content.eyebrow}
             </span>
             <div className="h-px w-8 bg-[#C9A84C]/40" />
           </motion.div>
@@ -150,10 +158,7 @@ export default function UniversityAdmissions({
             variants={fadeUp}
             className="text-center text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] md:text-start"
           >
-            LNAT & Application{" "}
-            <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-              Guidance
-            </span>
+            {rich(content.heading, { hl: GOLD_GRADIENT })}
           </motion.h2>
         </motion.div>
 
@@ -170,7 +175,7 @@ export default function UniversityAdmissions({
               className="rounded-2xl border border-[#C9A84C]/15 bg-[#0D1B3E] p-6 shadow-[0_16px_48px_rgba(13,27,62,0.2)] md:p-8"
             >
               <h3 className="mb-6 text-[18px] font-bold text-white">
-                Admissions Snapshot
+                {content.snapshotHeading}
               </h3>
 
               <div className="flex flex-col gap-5">
@@ -181,10 +186,10 @@ export default function UniversityAdmissions({
                   </div>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-                      LNAT Status
+                      {content.lnatStatusLabel}
                     </p>
                     <p className="mt-1 text-[14px] font-bold text-white">
-                      {lnatRequirement || "Check official guidelines"}
+                      {lnatRequirement || content.lnatStatusFallback}
                     </p>
                   </div>
                 </div>
@@ -197,7 +202,7 @@ export default function UniversityAdmissions({
                     </div>
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#E8C96A]/60">
-                        Indicative Target
+                        {content.targetLabel}
                       </p>
                       <p className="mt-1 text-[16px] font-extrabold text-[#E8C96A]">
                         {admissions.targetLNATScore}
@@ -213,10 +218,10 @@ export default function UniversityAdmissions({
                   </div>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-                      Application Deadline
+                      {content.deadlineLabel}
                     </p>
                     <p className="mt-1 text-[14px] font-bold text-white">
-                      {applicationDeadline || "See UCAS portal"}
+                      {applicationDeadline || content.deadlineFallback}
                     </p>
                   </div>
                 </div>
@@ -224,22 +229,22 @@ export default function UniversityAdmissions({
                 <div className="grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-2 lg:grid-cols-1">
                   <div className="rounded-xl bg-white/5 p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-                      Interview
+                      {content.interviewLabel}
                     </p>
                     <p className="mt-1 text-[13px] font-bold text-white">
                       {admissions?.interviewRequired
-                        ? "Usually required"
-                        : "Not marked as required"}
+                        ? content.interviewRequired
+                        : content.interviewNotRequired}
                     </p>
                   </div>
                   <div className="rounded-xl bg-white/5 p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-                      Essay
+                      {content.essayLabel}
                     </p>
                     <p className="mt-1 text-[13px] font-bold text-white">
                       {admissions?.essayConsidered
-                        ? "Considered in review"
-                        : "Not marked as considered"}
+                        ? content.essayConsidered
+                        : content.essayNotConsidered}
                     </p>
                   </div>
                 </div>
@@ -275,7 +280,7 @@ export default function UniversityAdmissions({
                 <div className="flex items-center gap-2 border-b border-black/[0.05] bg-[#C9A84C]/[0.06] px-5 py-3.5">
                   <div className="h-[18px] w-[3px] rounded-full bg-[#C9A84C]" />
                   <span className="text-[13px] font-bold text-[#0D1B3E]">
-                    How {university.name} uses the LNAT
+                    {content.howLnatHeading}
                   </span>
                 </div>
                 <div className="p-5 md:p-6">
@@ -319,7 +324,7 @@ export default function UniversityAdmissions({
                           onClick={() => setActive(item)}
                           className="mt-3 self-end text-[12px] font-bold uppercase tracking-[0.12em] text-[#C9A84C] transition-colors hover:text-[#a8862f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/50"
                         >
-                          Read more
+                          {content.readMoreLabel}
                         </button>
                       )}
                     </motion.article>
@@ -337,7 +342,7 @@ export default function UniversityAdmissions({
                       <Lightbulb size={14} strokeWidth={2.5} />
                     </div>
                     <h3 className="text-[18px] font-bold text-[#0D1B3E]">
-                      Application Strategy
+                      {content.tipsHeading}
                     </h3>
                   </div>
 
@@ -401,7 +406,7 @@ export default function UniversityAdmissions({
                 <button
                   type="button"
                   onClick={() => setActive(null)}
-                  aria-label="Close"
+                  aria-label={content.closeLabel}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#0D1B3E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/50"
                 >
                   <X size={18} />

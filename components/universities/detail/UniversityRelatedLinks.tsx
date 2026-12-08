@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, BookOpen, FileDown, GraduationCap, GitCompare } from "lucide-react";
+import type { UniversityTemplateContent } from "@/app/universities/[slug]/content";
 
 interface RelatedLink {
   label: string;
@@ -15,6 +16,8 @@ interface UniversityRelatedLinksProps {
     relatedUniversities?: string[];
     comparisonLinks?: RelatedLink[];
   };
+  /** Shared template copy (app/universities/[slug]/content.ts). */
+  content: UniversityTemplateContent["relatedLinks"];
 }
 
 function formatSlug(slug: string) {
@@ -53,10 +56,11 @@ function LinkCard({
 
 export default function UniversityRelatedLinks({
   university,
+  content,
 }: UniversityRelatedLinksProps) {
   const groups = [
     {
-      title: "Related guides",
+      title: content.blogsTitle,
       icon: BookOpen,
       links: (university.relatedBlogs || []).map((slug) => ({
         label: formatSlug(slug),
@@ -64,15 +68,15 @@ export default function UniversityRelatedLinks({
       })),
     },
     {
-      title: "Free resources",
+      title: content.resourcesTitle,
       icon: FileDown,
       links: (university.relatedResources || []).map((slug) => ({
         label: formatSlug(slug),
-        href: "/free-resources",
+        href: content.resourcesHref,
       })),
     },
     {
-      title: "Related universities",
+      title: content.universitiesTitle,
       icon: GraduationCap,
       links: (university.relatedUniversities || []).map((slug) => ({
         label: formatSlug(slug),
@@ -80,7 +84,7 @@ export default function UniversityRelatedLinks({
       })),
     },
     {
-      title: "Compare next",
+      title: content.comparisonsTitle,
       icon: GitCompare,
       links: university.comparisonLinks || [],
     },
@@ -95,12 +99,12 @@ export default function UniversityRelatedLinks({
           <div className="mb-3 flex items-center justify-center gap-2 md:justify-start">
             <div className="h-px w-6 bg-[#C9A84C]/40 md:hidden" />
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              Continue Exploring
+              {content.eyebrow}
             </span>
             <div className="h-px w-8 bg-[#C9A84C]/40" />
           </div>
           <h2 className="text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E]">
-            Useful links for your next step
+            {content.heading}
           </h2>
         </div>
 

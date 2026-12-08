@@ -14,6 +14,16 @@ const r2Host = (() => {
 const nextConfig: NextConfig = {
   /* config options here */
   allowedDevOrigins: ["192.168.31.9"],
+  // OAuth discovery for the /mcp connector (app/mcp/oauth/*): claude.ai looks
+  // these up at /.well-known/*, which an app/ folder cannot be named.
+  async rewrites() {
+    return [
+      { source: "/.well-known/oauth-protected-resource", destination: "/mcp/oauth/resource" },
+      { source: "/.well-known/oauth-protected-resource/:path*", destination: "/mcp/oauth/resource" },
+      { source: "/.well-known/oauth-authorization-server", destination: "/mcp/oauth/metadata" },
+      { source: "/.well-known/oauth-authorization-server/:path*", destination: "/mcp/oauth/metadata" },
+    ];
+  },
   async redirects() {
     return [
       {

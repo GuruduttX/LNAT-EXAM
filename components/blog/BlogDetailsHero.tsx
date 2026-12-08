@@ -10,6 +10,7 @@ import {
 
 import { IBlog } from "@/types/backend.types";
 import { heroRise } from "@/lib/heroRise";
+import type { BlogPostTemplateContent } from "@/app/blog/[slug]/content";
 
 import StickyConsultationForm from "./StickyConsultationForm";
 
@@ -27,6 +28,8 @@ interface BlogDetailsHeroProps {
   breadcrumbItems: BreadcrumbItem[];
   displayPublishedAt: string | null;
   displayUpdatedAt: string | null;
+  /** Template copy every post shares (app/blog/[slug]/content.ts). */
+  content: Pick<BlogPostTemplateContent, "hero" | "summary" | "consultationForm">;
 }
 // ─────────────────────────────────────────────────────────────
 // Subcomponent: BlogBreadcrumbs
@@ -95,10 +98,12 @@ function BlogTrustStrip({
   blog,
   publishedAt,
   updatedAt,
+  content,
 }: {
   blog: IBlog;
   publishedAt: string | null;
   updatedAt: string | null;
+  content: BlogPostTemplateContent["hero"];
 }) {
   return (
     <div className="flex w-full flex-col items-center justify-center md:gap-5 rounded-2xl border border-black/[0.07] bg-white p-3 shadow-sm md:flex-row md:flex-wrap md:justify-start lg:gap-6">
@@ -110,7 +115,7 @@ function BlogTrustStrip({
           </div>
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">
-              Written By
+              {content.authorLabel}
             </p>
             <p className="text-[13px] font-bold text-[#0D1B3E]">
               {blog.author.name}
@@ -126,17 +131,17 @@ function BlogTrustStrip({
       <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 border-t border-black/[0.05] pt-4 md:mt-0 md:justify-start md:border-none md:pt-0">
         <div className="text-center md:text-left">
           <p className="flex items-center justify-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400 md:justify-start">
-            <CalendarDays size={12} /> Published
+            <CalendarDays size={12} /> {content.publishedLabel}
           </p>
           <p className="mt-0.5 text-[12px] font-medium text-slate-700">
-            {publishedAt || "Recently"}
+            {publishedAt || content.noDateLabel}
           </p>
         </div>
 
         {updatedAt && (
           <div className="text-center md:text-left">
             <p className="flex items-center justify-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400 md:justify-start">
-              <ListRestart size={12} /> Updated
+              <ListRestart size={12} /> {content.updatedLabel}
             </p>
             <p className="mt-0.5 text-[12px] font-medium text-slate-700">
               {updatedAt}
@@ -146,10 +151,10 @@ function BlogTrustStrip({
 
         <div className="text-center md:text-left">
           <p className="flex items-center justify-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400 md:justify-start">
-            <Clock3 size={12} /> Read Time
+            <Clock3 size={12} /> {content.readTimeLabel}
           </p>
           <p className="mt-0.5 text-[12px] font-medium text-[#0D1B3E]">
-            {blog.readTime} min
+            {blog.readTime} {content.readTimeSuffix}
           </p>
         </div>
       </div>
@@ -203,9 +208,11 @@ function stripLeadingBullet(text: string) {
 function BlogTldrSection({
   tldr,
   keyTakeaways,
+  content,
 }: {
   tldr?: string;
   keyTakeaways?: string[];
+  content: BlogPostTemplateContent["summary"];
 }) {
   if (!tldr && (!keyTakeaways || keyTakeaways.length === 0)) return null;
 
@@ -220,10 +227,10 @@ function BlogTldrSection({
         </div>
         <div>
           <h2 className="text-[16px] font-bold text-[#0D1B3E] md:text-[18px]">
-            Quick Summary
+            {content.heading}
           </h2>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-            TL;DR & Key Takeaways
+            {content.subheading}
           </p>
         </div>
       </div>
@@ -239,7 +246,7 @@ function BlogTldrSection({
         {keyTakeaways && keyTakeaways.length > 0 && (
           <div>
             <h3 className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-              Takeaways
+              {content.takeawaysLabel}
             </h3>
 
             {/* Plain bullet list — every takeaway is visible at once, one column
@@ -271,6 +278,7 @@ export default function BlogDetailsHero({
   breadcrumbItems,
   displayPublishedAt,
   displayUpdatedAt,
+  content,
 }: BlogDetailsHeroProps) {
   return (
     <header className="relative w-full border-b border-black/[0.05] bg-[#F7F3EC] px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10">
@@ -314,6 +322,7 @@ export default function BlogDetailsHero({
               blog={blog}
               publishedAt={displayPublishedAt}
               updatedAt={displayUpdatedAt}
+              content={content.hero}
             />
 
             {blog.tags && blog.tags.length > 0 && (
@@ -335,11 +344,15 @@ export default function BlogDetailsHero({
             so the form is surfaced here instead, ahead of the Quick Summary.
             The lg+ copy lives in StickySidebar and is unchanged. */}
         <div className="mt-10 lg:hidden">
-          <StickyConsultationForm />
+          <StickyConsultationForm content={content.consultationForm} />
         </div>
 
         {/* TL;DR Section */}
-        <BlogTldrSection tldr={blog.tldr} keyTakeaways={blog.keyTakeaways} />
+        <BlogTldrSection
+          tldr={blog.tldr}
+          keyTakeaways={blog.keyTakeaways}
+          content={content.summary}
+        />
       </div>
     </header>
   );

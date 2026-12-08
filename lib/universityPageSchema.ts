@@ -75,7 +75,29 @@ function getQuickFacts(university: IUniversity) {
     }));
 }
 
-export function createUniversityPageSchema(university: IUniversity) {
+/**
+ * Copy the JSON-LD shares with the visible page. page.tsx passes the CMS-editable
+ * values (app/universities/[slug]/content.ts: `breadcrumb`, `schema.pageName`
+ * with {name} already filled in); the defaults are the same text.
+ */
+export interface UniversitySchemaCopy {
+  homeLabel: string;
+  homeHref: string;
+  universitiesLabel: string;
+  universitiesHref: string;
+  /** WebPage name / Article headline when the university has no schemaTitle or metaTitle. */
+  pageName?: string;
+}
+
+export function createUniversityPageSchema(
+  university: IUniversity,
+  copy: UniversitySchemaCopy = {
+    homeLabel: "Home",
+    homeHref: "/",
+    universitiesLabel: "Universities",
+    universitiesHref: "/universities",
+  },
+) {
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/universities/${university.slug}`;
   const organizationId = `${siteUrl}/#organization`;
@@ -100,10 +122,11 @@ export function createUniversityPageSchema(university: IUniversity) {
     toIsoDate(university.lastFactCheckedAt) ||
     toIsoDate(university.updatedAt) ||
     datePublished;
+  const pageName = copy.pageName || `${university.name} LNAT Guide`;
   const breadcrumbSchema = {
     ...createBreadcrumbSchema([
-      { label: "Home", href: "/" },
-      { label: "Universities", href: "/universities" },
+      { label: copy.homeLabel, href: copy.homeHref },
+      { label: copy.universitiesLabel, href: copy.universitiesHref },
       {
         label: university.shortName || university.name,
         href: `/universities/${university.slug}`,
@@ -134,10 +157,7 @@ export function createUniversityPageSchema(university: IUniversity) {
         "@type": "WebPage",
         "@id": webpageId,
         url: pageUrl,
-        name:
-          university.schemaTitle ||
-          university.metaTitle ||
-          `${university.name} LNAT Guide`,
+        name: university.schemaTitle || university.metaTitle || pageName,
         description,
         inLanguage: "en-IN",
         isPartOf: { "@id": websiteId },
@@ -155,10 +175,7 @@ export function createUniversityPageSchema(university: IUniversity) {
         "@type": "Article",
         "@id": articleId,
         mainEntityOfPage: { "@id": webpageId },
-        headline:
-          university.schemaTitle ||
-          university.metaTitle ||
-          `${university.name} LNAT Guide`,
+        headline: university.schemaTitle || university.metaTitle || pageName,
         description,
         articleSection: "LNAT university guide",
         image: imageUrls,

@@ -14,9 +14,12 @@ import {
 } from "lucide-react";
 
 import Breadcrumbs from "@/components/shared/Breadcrumbs";
+import type { TopicTemplateContent } from "@/app/topics/[slug]/content";
+import { rich } from "@/lib/pages/rich";
 import type { ICategory } from "@/types/backend.types";
 
 interface TopicHubHeroProps {
+  content: TopicTemplateContent["hero"];
   category: ICategory;
   stats: {
     posts: number;
@@ -41,17 +44,14 @@ const fadeUp: Variants = {
 const statItems = [
   {
     key: "posts",
-    label: "Featured Guides",
     icon: BookOpenCheck,
   },
   {
     key: "universities",
-    label: "Universities",
     icon: GraduationCap,
   },
   {
     key: "subtopicSections",
-    label: "Subtopics",
     icon: Layers3,
   },
 ] as const;
@@ -69,7 +69,11 @@ function formatUpdatedDate(value?: Date) {
   });
 }
 
-export default function TopicHubHero({ category, stats }: TopicHubHeroProps) {
+export default function TopicHubHero({
+  content,
+  category,
+  stats,
+}: TopicHubHeroProps) {
   const updatedDate = formatUpdatedDate(category.lastUpdated);
   const hasImage = Boolean(category.heroImage?.url);
   const isPrimaryCta = category.cta?.type !== "secondary";
@@ -92,8 +96,8 @@ export default function TopicHubHero({ category, stats }: TopicHubHeroProps) {
       <div className="relative z-10 mx-auto max-w-[1280px]">
         <Breadcrumbs
           items={[
-            { label: "Home", href: "/" },
-            { label: "Topics", href: "/topics" },
+            { label: content.breadcrumbs.home, href: "/" },
+            { label: content.breadcrumbs.topics, href: "/topics" },
             { label: category.name, href: `/topics/${category.slug}` },
           ]}
           className="mb-6"
@@ -112,7 +116,7 @@ export default function TopicHubHero({ category, stats }: TopicHubHeroProps) {
             >
               <span className="inline-flex items-center gap-2 rounded-full bg-[#0D1B3E] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-[#E8C96A]">
                 <LibraryBig className="h-3 w-3" />
-                Topic Guide
+                {content.badge}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-500 shadow-sm">
                 <Hash className="h-3 w-3 text-[#C9A84C]" />
@@ -121,7 +125,7 @@ export default function TopicHubHero({ category, stats }: TopicHubHeroProps) {
               {updatedDate ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-500 shadow-sm">
                   <Clock3 className="h-3 w-3 text-[#C9A84C]" />
-                  Updated {updatedDate}
+                  {content.updatedLabel.replace("{date}", updatedDate)}
                 </span>
               ) : null}
             </motion.div>
@@ -142,7 +146,7 @@ export default function TopicHubHero({ category, stats }: TopicHubHeroProps) {
               <div className="flex items-center gap-2 border-b border-black/[0.05] px-4 py-3 sm:px-5">
                 <div className="h-4 w-[3px] rounded-full bg-[#C9A84C]" />
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8B6914]">
-                  Quick Answer
+                  {content.quickAnswerLabel}
                 </p>
               </div>
               <p className="px-4 py-4 text-[13px] font-medium leading-relaxed text-[#0D1B3E] sm:px-5 sm:text-[14px]">
@@ -200,17 +204,16 @@ export default function TopicHubHero({ category, stats }: TopicHubHeroProps) {
               <div className="absolute inset-0 bg-gradient-to-t from-[#0D1B3E] via-[#0D1B3E]/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 px-5 pb-4 sm:px-6">
                 <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8C96A]">
-                  Structured Learning Path
+                  {content.asideEyebrow}
                 </p>
                 <p className="mt-2 max-w-md text-[13px] leading-relaxed text-white/70">
-                  Move from the core answer into focused guides, related
-                  universities, and practical next steps.
+                  {rich(content.asideText)}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-3 border-t border-white/10">
-              {statItems.map(({ key, label, icon: Icon }, index) => (
+              {statItems.map(({ key, icon: Icon }, index) => (
                 <motion.div
                   key={key}
                   initial={{ opacity: 0, y: 12 }}
@@ -227,7 +230,7 @@ export default function TopicHubHero({ category, stats }: TopicHubHeroProps) {
                     {stats[key]}
                   </p>
                   <p className="mt-2 text-[9px] font-bold uppercase leading-relaxed tracking-[0.12em] text-white/45">
-                    {label}
+                    {content.statLabels[key]}
                   </p>
                 </motion.div>
               ))}

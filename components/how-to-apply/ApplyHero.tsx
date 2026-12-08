@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import EnquiryPopupForm from "@/utils/EnquiryForm";
 import Breadcrumbs from "@/components/shared/Breadcrumbs";
+import { rich } from "@/lib/pages/rich";
+import type { HowToApplyContent } from "@/app/how-to-apply/content";
 
 // Design System: Module-level variants
 const fadeUp: Variants = {
@@ -46,7 +48,7 @@ const float: Variants = {
   }),
 };
 
-export default function ApplyHero() {
+export default function ApplyHero({ content }: { content: HowToApplyContent["hero"] }) {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
@@ -75,13 +77,7 @@ export default function ApplyHero() {
         />
 
         <div className="relative z-10 mx-auto max-w-[1280px]">
-          <Breadcrumbs
-            items={[
-              { label: "Home", href: "/" },
-              { label: "How To Apply", href: "/how-to-apply" },
-            ]}
-            className="mb-8"
-          />
+          <Breadcrumbs items={content.breadcrumbs} className="mb-8" />
 
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
             {/* ========================================== */}
@@ -100,7 +96,7 @@ export default function ApplyHero() {
               >
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9A84C]/[0.08] border border-[#C9A84C]/20 px-3 py-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-[#C9A84C]">
                   <div className="w-1.5 h-1.5 rounded-full bg-[#C9A84C] animate-pulse" />
-                  India Application Guide
+                  {content.badge}
                 </span>
               </motion.div>
 
@@ -109,10 +105,10 @@ export default function ApplyHero() {
                 variants={fadeUp}
                 className="text-[clamp(1.9rem,4.8vw,3.8rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] mb-5"
               >
-                How to Apply for UK & JGLS Law from India:{" "}
+                {content.titleLead}{" "}
                 <br className="hidden lg:block" />
                 <span className="bg-linear-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                  Full Guide
+                  {content.titleHighlight}
                 </span>
               </motion.h1>
 
@@ -121,10 +117,7 @@ export default function ApplyHero() {
                 variants={fadeUp}
                 className="text-[14px] text-slate-500 leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0"
               >
-                To apply for UK law from India: meet the academic requirements,
-                register and sit the LNAT, apply through UCAS with up to five
-                choices, submit your personal statement and reference, and
-                attend interviews where required. JGLS uses the LNAT directly.
+                {rich(content.lead)}
               </motion.p>
 
               {/* CTA Buttons */}
@@ -142,7 +135,7 @@ export default function ApplyHero() {
                   }}
                   onClick={()=> setIsOpen(true)}
                 >
-                  Talk to a Mentor
+                  {content.mentorLabel}
                   <ArrowRight
                     size={14}
                     className="transition-transform duration-200 group-hover:translate-x-1"
@@ -152,7 +145,7 @@ export default function ApplyHero() {
                 {/* Secondary Action (Light Card Style) */}
                 <button className="group inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-black/[0.07] bg-white px-6 py-3.5 text-[14px] font-bold text-[#0D1B3E] shadow-sm transition-all duration-300 hover:bg-slate-50 hover:shadow-md sm:w-auto">
                   <Download size={14} className="text-[#C9A84C]" />
-                  View Key Deadlines
+                  {content.deadlinesLabel}
                 </button>
               </motion.div>
 
@@ -163,7 +156,7 @@ export default function ApplyHero() {
               >
                 <ShieldCheck size={14} className="text-[#C9A84C]" />
                   <span className="uppercase tracking-wider">
-                  Oxford and Cambridge have the earliest deadline
+                  {content.trustNote}
                 </span>
               </motion.div>
             </motion.div>
@@ -186,8 +179,8 @@ export default function ApplyHero() {
               {/* Main Image Container */}
               <div className="relative w-full max-w-120 aspect-4/5 lg:aspect-4/5 rounded-3xl overflow-hidden border border-black/[0.07] shadow-[0_16px_40px_rgba(0,0,0,0.08)]">
                 <img
-                  src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&q=80&auto=format&fit=crop"
-                  alt="Elite University Architecture"
+                  src={content.image.src}
+                  alt={content.image.alt}
                   draggable={false}
                   className="w-full h-full object-cover object-center scale-105 transform hover:scale-110 transition-transform duration-[20s] ease-out"
                 />
@@ -209,10 +202,10 @@ export default function ApplyHero() {
                   </div>
                   <div>
                     <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.18em] mb-0.5">
-                      Step 01
+                      {content.ucasCard.step}
                     </p>
                     <p className="text-[13px] text-[#0D1B3E] font-bold leading-tight">
-                      UCAS Application
+                      {content.ucasCard.title}
                     </p>
                   </div>
                 </div>
@@ -237,19 +230,19 @@ export default function ApplyHero() {
                   </div>
                   <div>
                     <h3 className="text-[#0D1B3E] text-[13px] font-bold">
-                      LNAT Registration
+                      {content.lnatCard.title}
                     </h3>
                     <p className="text-slate-500 text-[11px] mt-0.5">
-                      Secure your test date
+                      {content.lnatCard.text}
                     </p>
                   </div>
                 </div>
                 <div className="pt-3 border-t border-black/[0.05] flex justify-between items-center">
                   <span className="text-[11px] text-slate-500 font-medium">
-                    Status
+                    {content.lnatCard.statusLabel}
                   </span>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#C9A84C] bg-[#C9A84C]/10 px-2.5 py-1 rounded-md">
-                    Action Required
+                    {content.lnatCard.status}
                   </span>
                 </div>
               </motion.div>

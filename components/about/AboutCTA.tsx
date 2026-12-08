@@ -4,8 +4,10 @@ import { useState } from "react";
 import { ArrowRight, Mail, ShieldCheck } from "lucide-react";
 
 import EnquiryPopupForm from "@/utils/EnquiryForm";
+import type { AboutContent } from "@/app/about/content";
+import { rich } from "@/lib/pages/rich";
 
-export default function AboutCTA() {
+export default function AboutCTA({ content }: { content: AboutContent["cta"] }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -19,13 +21,12 @@ export default function AboutCTA() {
       <section className="relative overflow-hidden bg-[#0D1B3E] px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(201,168,76,0.16),transparent_62%)]" />
         <div className="relative mx-auto flex max-w-5xl flex-col items-center text-center">
-          <SectionLabel text="Admissions Guidance" />
+          <SectionLabel text={content.eyebrow} />
           <h2 className="max-w-3xl text-[clamp(1.5rem,4vw,2.8rem)] font-extrabold leading-tight tracking-tight text-white">
-            Have a question about your LNAT preparation?
+            {content.heading}
           </h2>
           <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-white/65">
-            Share your goals and questions. Our team will help you identify a
-            sensible next step for your preparation and university research.
+            {rich(content.text)}
           </p>
 
           <button
@@ -39,7 +40,7 @@ export default function AboutCTA() {
             }}
           >
             <Mail size={16} />
-            Request Guidance
+            {content.buttonLabel}
             <ArrowRight
               size={15}
               className="transition-transform duration-200 group-hover:translate-x-1"
@@ -48,7 +49,7 @@ export default function AboutCTA() {
 
           <div className="mt-6 flex items-center gap-2 text-[11px] font-medium text-white/45">
             <ShieldCheck size={14} className="text-[#C9A84C]" />
-            Your enquiry is shared only with the admissions guidance team.
+            {content.note}
           </div>
         </div>
       </section>

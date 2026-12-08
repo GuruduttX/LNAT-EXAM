@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { m, useInView, AnimatePresence, Variants } from "framer-motion";
 import {
   Brain,
@@ -28,8 +28,12 @@ import {
   ArrowRight,
   Landmark,
   PenLine,
+  type LucideIcon,
+  type LucideProps,
 } from "lucide-react";
 import EnquiryPopupForm from "@/utils/EnquiryForm";
+import { plain, rich, type RichLink } from "@/lib/pages/rich";
+import type { HomeTopContent } from "@/app/home-content/top";
 
 // ─────────────────────────────────────────────────────────────
 // SHARED PRIMITIVES
@@ -51,6 +55,80 @@ const stagger = {
 
 const poppins = "var(--font-poppins), sans-serif";
 const serif = "var(--font-cormorant), Georgia, serif";
+
+// Copy lives in app/home-content/top.ts (`overview`), editable through the CMS.
+type OverviewContent = HomeTopContent["overview"];
+
+/** Icons the overview's lists can name (top.ts `icon`); anything else shows a tick. */
+const ICONS: Record<string, LucideIcon> = {
+  target: Target,
+  globe: Globe,
+  brain: Brain,
+  "trending-up": TrendingUp,
+  user: User,
+  users: Users,
+  award: Award,
+  "map-pin": MapPin,
+  compass: Compass,
+  "book-open": BookOpen,
+  pen: Pen,
+  "pen-line": PenLine,
+  clock: Clock,
+  "check-circle": CheckCircle,
+  lightbulb: Lightbulb,
+  scale: Scale,
+  "graduation-cap": GraduationCap,
+  star: Star,
+  zap: Zap,
+  shield: Shield,
+  briefcase: Briefcase,
+  building: Building2,
+  landmark: Landmark,
+};
+
+function NamedIcon({ name, ...props }: { name: string } & LucideProps) {
+  const Icon = ICONS[name] ?? CheckCircle;
+  return <Icon {...props} />;
+}
+
+const GOLD_GRADIENT: CSSProperties = {
+  background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
+  WebkitBackgroundClip: "text",
+  WebkitTextFillColor: "transparent",
+  backgroundClip: "text",
+};
+
+const GOLD_GRADIENT_WIDE: CSSProperties = {
+  background: "linear-gradient(135deg, #C9A84C 0%, #E8C96A 50%, #C9A84C 100%)",
+  WebkitBackgroundClip: "text",
+  WebkitTextFillColor: "transparent",
+  backgroundClip: "text",
+};
+
+/** `==words==` in a heading → the gold gradient span; the rest stays plain text. */
+const goldText = (text: string, style: CSSProperties = GOLD_GRADIENT) =>
+  text
+    .split(/==(.+?)==/)
+    .map((part, i) =>
+      i % 2 ? (
+        <span key={i} style={style}>
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    )
+    .filter((part) => part !== "");
+
+/** The intro's follow-up link: a plain anchor, as before. */
+const GuideLink: RichLink = ({ href, children }) => (
+  <a
+    href={href}
+    className="font-medium text-[#C9A84C] hover:underline transition-all"
+  >
+    {children}
+  </a>
+);
 
 function SectionLabel({ text }: { text: string }) {
   return (
@@ -83,7 +161,7 @@ function SectionLabel({ text }: { text: string }) {
 // 1. HERO STATEMENT
 // ─────────────────────────────────────────────────────────────
 
-function LNATHero() {
+function LNATHero({ content }: { content: OverviewContent["intro"] }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
 
@@ -102,15 +180,8 @@ function LNATHero() {
 
       {/* SEO & AEO Direct Answer Block */}
       <div className="sr-only" aria-labelledby="what-is-lnat">
-        <h2 id="what-is-lnat">What is the LNAT?</h2>
-        <p>
-          The LNAT (Law National Aptitude Test) is a 2-hour-15-minute,
-          computer-based admissions test used by around ten UK universities and,
-          in India, JGLS. It has two sections: 42 multiple-choice questions in
-          95 minutes (this produces your score out of 42) and one 40-minute
-          essay. It tests reading, reasoning and argument — not legal knowledge
-          — so there's no syllabus to memorise; there's a skill to build.
-        </p>
+        <h2 id="what-is-lnat">{plain(content.title)}</h2>
+        <p>{plain(content.text)}</p>
       </div>
 
       <m.div
@@ -138,7 +209,7 @@ function LNATHero() {
               color: "#C9A84C",
             }}
           >
-            Exam Overview
+            {content.eyebrow}
           </span>
         </div>
       </m.div>
@@ -158,18 +229,7 @@ function LNATHero() {
           marginBottom: "1.5rem",
         }}
       >
-        What is the{" "}
-        <span
-          style={{
-            background:
-              "linear-gradient(135deg, #C9A84C 0%, #E8C96A 50%, #C9A84C 100%)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          LNAT?
-        </span>
+        {goldText(content.title, GOLD_GRADIENT_WIDE)}
       </m.h2>
 
       <m.p
@@ -186,21 +246,10 @@ function LNATHero() {
           margin: "0 auto 2.5rem",
         }}
       >
-        The LNAT (Law National Aptitude Test) is a 2-hour-15-minute,
-        computer-based admissions test used by around ten UK universities and,
-        in India, JGLS. It has two sections: 42 multiple-choice questions in 95
-        minutes (this produces your score out of 42) and one 40-minute essay. It
-        tests reading, reasoning and argument — not legal knowledge — so there's
-        no syllabus to memorise; there's a skill to build.
+        {rich(content.text)}
         <br />
         <br />
-        New to it?{" "}
-        <a
-          href="/what-is-lnat"
-          className="font-medium text-[#C9A84C] hover:underline transition-all"
-        >
-          Start with our full guide: what is the LNAT.
-        </a>
+        {rich(content.followUp, { Link: GuideLink })}
       </m.p>
 
       {/* Four pillars reflecting the new content */}
@@ -210,12 +259,7 @@ function LNATHero() {
         animate={inView ? "visible" : "hidden"}
         className="flex md:flex-wrap items-center md:justify-center gap-3 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none px-4 md:px-0 pb-4 md:pb-0 hide-scrollbar w-full"
       >
-        {[
-          { icon: <Target size={14} />, text: "42 MCQs & 1 Essay" },
-          { icon: <Globe size={14} />, text: "UK Universities & JGLS" },
-          { icon: <Brain size={14} />, text: "No Syllabus to Memorise" },
-          { icon: <TrendingUp size={14} />, text: "Tests Reading & Reasoning" },
-        ].map((p, i) => (
+        {content.pills.map((p, i) => (
           <m.div
             key={i}
             variants={fadeUp}
@@ -226,7 +270,9 @@ function LNATHero() {
               boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
             }}
           >
-            <span style={{ color: "#C9A84C", flexShrink: 0 }}>{p.icon}</span>
+            <span style={{ color: "#C9A84C", flexShrink: 0 }}>
+              <NamedIcon name={p.icon} size={14} />
+            </span>
             <span
               style={{
                 fontFamily: poppins,
@@ -387,7 +433,11 @@ function DifferenceCard({
   );
 }
 
-function WhyItMattersForIndia() {
+function WhyItMattersForIndia({
+  content,
+}: {
+  content: OverviewContent["whyIndia"];
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
 
@@ -401,7 +451,7 @@ function WhyItMattersForIndia() {
         className="text-center md:text-start mb-12 max-w-4xl mx-auto md:mx-0"
       >
         <m.div variants={fadeUp}>
-          <SectionLabel text="Why It Matters Now For Indian Students" />
+          <SectionLabel text={content.eyebrow} />
         </m.div>
 
         <m.h3
@@ -416,18 +466,9 @@ function WhyItMattersForIndia() {
             marginBottom: "1rem",
           }}
         >
-          One Preparation Now Works For
+          {content.titleLead}
           <br />
-          <span
-            style={{
-              background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
-          >
-            Two Elite Routes
-          </span>
+          <span style={GOLD_GRADIENT}>{content.titleHighlight}</span>
         </m.h3>
 
         <m.p
@@ -440,10 +481,7 @@ function WhyItMattersForIndia() {
             maxWidth: 800,
           }}
         >
-          For years the LNAT mattered only to Indian students aiming at the UK.
-          That's changed. From 2026-27, JGLS made the LNAT its sole entrance
-          test, replacing CLAT and LSAT-India for its LLB programmes. So the
-          same preparation now works for two routes at once:
+          {rich(content.text)}
         </m.p>
       </m.div>
 
@@ -475,7 +513,7 @@ function WhyItMattersForIndia() {
               marginBottom: "0.75rem",
             }}
           >
-            UK law schools
+            {content.ukRoute.title}
           </h4>
           <p
             style={{
@@ -487,14 +525,14 @@ function WhyItMattersForIndia() {
               marginBottom: "1.5rem",
             }}
           >
-            Oxford, Cambridge, UCL, King's, LSE, Durham, Bristol, Glasgow, SOAS.
+            {content.ukRoute.text}
           </p>
           <a
-            href="/universities"
+            href={content.ukRoute.linkHref}
             className="inline-flex items-center gap-2 text-sm font-semibold transition-colors group-hover:text-[#C9A84C]"
             style={{ color: "#0D1B3E", fontFamily: poppins }}
           >
-            See the full list of LNAT universities <ArrowRight size={14} />
+            {content.ukRoute.linkLabel} <ArrowRight size={14} />
           </a>
         </m.div>
 
@@ -519,7 +557,7 @@ function WhyItMattersForIndia() {
               marginBottom: "0.75rem",
             }}
           >
-            JGLS (India)
+            {content.jglsRoute.title}
           </h4>
           <p
             style={{
@@ -531,14 +569,14 @@ function WhyItMattersForIndia() {
               marginBottom: "1.5rem",
             }}
           >
-            The LNAT is now mandatory, and only your Section A score is used.
+            {content.jglsRoute.text}
           </p>
           <a
-            href="/topics/lnat-india"
+            href={content.jglsRoute.linkHref}
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#C9A84C] transition-colors hover:text-[#E8C96A]"
             style={{ fontFamily: poppins }}
           >
-            More on the LNAT in India <ArrowRight size={14} />
+            {content.jglsRoute.linkLabel} <ArrowRight size={14} />
           </a>
         </m.div>
       </m.div>
@@ -566,10 +604,7 @@ function WhyItMattersForIndia() {
             lineHeight: 1.7,
           }}
         >
-          You sit the test at one of{" "}
-          <strong>40+ Pearson VUE centres across India</strong> — Delhi, Mumbai,
-          Bengaluru, Chennai, Hyderabad, Pune — for about{" "}
-          <strong>£120 (~₹13,000)</strong>.
+          {rich(content.testCentres)}
         </p>
       </m.div>
     </div>
@@ -579,32 +614,10 @@ function WhyItMattersForIndia() {
 // ─────────────────────────────────────────────────────────────
 // 3. WHY STUDENTS CHOOSE LNAT — Editorial comparison
 // ─────────────────────────────────────────────────────────────
-function WhyStudentsChoose() {
+function WhyStudentsChoose({ content }: { content: OverviewContent["whyUs"] }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
-
-  const reasons = [
-    {
-      icon: <MapPin size={24} />,
-      label: "India-Specific Strategy",
-      sub: "We coach for your reality — CBSE/ISC/IB backgrounds, the JGLS route, Indian test centres, INR fees, and the UCAS steps Indian applicants get wrong[cite: 1].",
-    },
-    {
-      icon: <Brain size={24} />,
-      label: "Proper Skill-Building",
-      sub: "Because the LNAT can't be crammed, we train the underlying abilities — argument analysis, inference, timed essay writing — rather than handing you facts to memorise[cite: 1].",
-    },
-    {
-      icon: <Target size={24} />,
-      label: "Accurate to the Current Test",
-      sub: "We teach the LNAT as it is today (four answer options per question, two sections, the 2027 cycle), not outdated material[cite: 1].",
-    },
-    {
-      icon: <Compass size={24} />,
-      label: "The Full Journey",
-      sub: "Registration, deadlines, university targeting and application support are part of the plan, not an afterthought[cite: 1].",
-    },
-  ];
+  const reasons = content.reasons;
 
   return (
     <div
@@ -624,7 +637,7 @@ function WhyStudentsChoose() {
             variants={fadeUp}
             className="flex justify-center md:justify-start"
           >
-            <SectionLabel text="Built around LNAT" />
+            <SectionLabel text={content.eyebrow} />
           </m.div>
 
           <m.h3
@@ -639,17 +652,7 @@ function WhyStudentsChoose() {
               marginBottom: "1.25rem",
             }}
           >
-            Why{" "}
-            <span
-              style={{
-                background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
-            >
-              LNAT Exam India
-            </span>
+            {goldText(content.title)}
           </m.h3>
 
           <m.p
@@ -663,9 +666,7 @@ function WhyStudentsChoose() {
             }}
             className="px-4 md:px-0"
           >
-            We're not a general law-entrance institute that added an LNAT
-            module. The LNAT is the whole point of what we do, and that focus
-            shows up in the coaching.
+            {rich(content.text)}
           </m.p>
 
           {/* Real Differentiators: Interactive Premium Pills */}
@@ -674,14 +675,7 @@ function WhyStudentsChoose() {
             // Minor fix: removed 'w-full max-w-full' to prevent horizontal padding from breaking the width
             className="flex md:flex-wrap items-center md:justify-start gap-3 mt-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 md:pb-0 hide-scrollbar px-4 md:px-0"
           >
-            {[
-              { text: "1 To 1 Sessions", icon: <User size={14} /> },
-              {
-                text: "Mentor: Mr. Alastair Murray",
-                icon: <Award size={14} />,
-              },
-              { text: "Small Batches", icon: <Users size={14} /> },
-            ].map((pill, i) => (
+            {content.pills.map((pill, i) => (
               <m.div
                 key={i}
                 whileHover={{ y: -2 }}
@@ -689,7 +683,7 @@ function WhyStudentsChoose() {
                 className="group flex items-center gap-2 px-4 py-2 rounded-full cursor-pointer bg-white border border-[#C9A84C]/30 hover:border-[#0D1B3E] hover:bg-[#0D1B3E] hover:shadow-[0_4px_14px_rgba(13,27,62,0.15)] transition-all duration-300 flex-shrink-0 snap-center"
               >
                 <span className="text-[#C9A84C] group-hover:text-[#E8C96A] transition-colors duration-300 flex-shrink-0">
-                  {pill.icon}
+                  <NamedIcon name={pill.icon} size={14} />
                 </span>
                 <span
                   style={{ fontFamily: poppins, whiteSpace: "nowrap" }}
@@ -728,7 +722,7 @@ function WhyStudentsChoose() {
                   marginBottom: 12,
                 }}
               >
-                {r.icon}
+                <NamedIcon name={r.icon} size={24} />
               </div>
               <div
                 style={{
@@ -739,7 +733,7 @@ function WhyStudentsChoose() {
                   marginBottom: 8,
                 }}
               >
-                {r.label}
+                {r.title}
               </div>
               <div
                 style={{
@@ -749,7 +743,7 @@ function WhyStudentsChoose() {
                   lineHeight: 1.6,
                 }}
               >
-                {r.sub}
+                {r.text}
               </div>
             </m.div>
           ))}
@@ -1070,48 +1064,10 @@ function OpportunitySection() {
 // 5. EXAM SNAPSHOT — Sleek horizontal strip
 // ─────────────────────────────────────────────────────────────
 
-function ExamSnapshot() {
+function ExamSnapshot({ content }: { content: OverviewContent["snapshot"] }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
-
-  const specs = [
-    {
-      icon: <BookOpen size={18} strokeWidth={1.5} />,
-      label: "Section A",
-      value: "MCQ Aptitude",
-      sub: "32 questions · 95 min",
-    },
-    {
-      icon: <Pen size={18} strokeWidth={1.5} />,
-      label: "Section B",
-      value: "Essay Writing",
-      sub: "1 essay · 40 min",
-    },
-    {
-      icon: <Clock size={18} strokeWidth={1.5} />,
-      label: "Total Duration",
-      value: "2h 15 mins",
-      sub: "Computer-based exam",
-    },
-    {
-      icon: <Target size={18} strokeWidth={1.5} />,
-      label: "No Prior Knowledge",
-      value: "Aptitude Only",
-      sub: "Reasoning & interpretation",
-    },
-    {
-      icon: <MapPin size={18} strokeWidth={1.5} />,
-      label: "Test Centres",
-      value: "India-wide",
-      sub: "Multiple cities available",
-    },
-    {
-      icon: <CheckCircle size={18} strokeWidth={1.5} />,
-      label: "Validity",
-      value: "1 Application Cycle",
-      sub: "Retake allowed annually",
-    },
-  ];
+  const specs = content.specs;
 
   return (
     <div ref={ref} className="mb-20 lg:mb-28">
@@ -1170,7 +1126,7 @@ function ExamSnapshot() {
                   color: "#C9A84C",
                 }}
               >
-                LNAT Exam Snapshot
+                {content.eyebrow}
               </span>
             </div>
             <h4
@@ -1181,7 +1137,7 @@ function ExamSnapshot() {
                 color: "#fff",
               }}
             >
-              Everything You Need to Know
+              {content.title}
             </h4>
           </div>
           <div
@@ -1200,7 +1156,7 @@ function ExamSnapshot() {
                 color: "#C9A84C",
               }}
             >
-              2026 Admissions
+              {content.badge}
             </span>
           </div>
         </div>
@@ -1228,7 +1184,9 @@ function ExamSnapshot() {
                   i < 3 ? "1px solid rgba(255,255,255,0.05)" : "none",
               }}
             >
-              <div style={{ color: "#C9A84C", marginBottom: 10 }}>{s.icon}</div>
+              <div style={{ color: "#C9A84C", marginBottom: 10 }}>
+                <NamedIcon name={s.icon} size={18} strokeWidth={1.5} />
+              </div>
               <div
                 style={{
                   fontFamily: poppins,
@@ -1274,50 +1232,13 @@ function ExamSnapshot() {
 // 6. SKILLS VISUALIZATION — Animated card orbit
 // ─────────────────────────────────────────────────────────────
 
-const skills = [
-  {
-    label: "Critical Thinking",
-    icon: <Brain size={16} />,
-    pct: 95,
-    color: "#0D1B3E",
-  },
-  {
-    label: "Analytical Reasoning",
-    icon: <Lightbulb size={16} />,
-    pct: 90,
-    color: "#C9A84C",
-  },
-  {
-    label: "Structured Writing",
-    icon: <Pen size={16} />,
-    pct: 85,
-    color: "#1A5276",
-  },
-  {
-    label: "Reading Comprehension",
-    icon: <BookOpen size={16} />,
-    pct: 88,
-    color: "#6C1F6E",
-  },
-  {
-    label: "Argument Evaluation",
-    icon: <Scale size={16} />,
-    pct: 92,
-    color: "#B5451B",
-  },
-  {
-    label: "Decision Making",
-    icon: <Target size={16} />,
-    pct: 87,
-    color: "#154360",
-  },
-];
+type Skill = OverviewContent["skills"]["items"][number];
 
 function SkillBar({
   skill,
   inView,
 }: {
-  skill: (typeof skills)[0];
+  skill: Skill;
   inView: boolean;
 }) {
   return (
@@ -1331,7 +1252,9 @@ function SkillBar({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ color: skill.color }}>{skill.icon}</span>
+          <span style={{ color: skill.color }}>
+            <NamedIcon name={skill.icon} size={16} />
+          </span>
           <span
             style={{
               fontFamily: poppins,
@@ -1377,7 +1300,8 @@ function SkillBar({
   );
 }
 
-function SkillVisualization() {
+function SkillVisualization({ content }: { content: OverviewContent["skills"] }) {
+  const skills = content.items;
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
 
@@ -1392,7 +1316,7 @@ function SkillVisualization() {
           className="text-center md:text-start"
         >
           <m.div variants={fadeUp}>
-            <SectionLabel text="Skills LNAT Develops" />
+            <SectionLabel text={content.eyebrow} />
           </m.div>
           <m.h3
             variants={fadeUp}
@@ -1406,18 +1330,9 @@ function SkillVisualization() {
               marginBottom: "1rem",
             }}
           >
-            What are the six core competencies
+            {content.titleLead}
             <br />
-            <span
-              style={{
-                background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
-            >
-              tested by the LNAT?
-            </span>
+            <span style={GOLD_GRADIENT}>{content.titleHighlight}</span>
           </m.h3>
           <m.p
             variants={fadeUp}
@@ -1429,9 +1344,7 @@ function SkillVisualization() {
               marginBottom: "2rem",
             }}
           >
-            Every component of LNAT preparation directly builds the cognitive
-            toolkit you&apos;ll use throughout your legal career — not just to pass
-            an exam.
+            {rich(content.text)}
           </m.p>
           <m.div variants={fadeUp}>
             {skills.map((s, i) => (
@@ -1478,7 +1391,7 @@ function SkillVisualization() {
                   margin: "0 auto 10px",
                 }}
               >
-                {s.icon}
+                <NamedIcon name={s.icon} size={16} />
               </div>
               <div
                 style={{
@@ -1498,7 +1411,7 @@ function SkillVisualization() {
                   marginTop: 4,
                 }}
               >
-                {s.pct}% focus
+                {s.pct}% {content.focusLabel}
               </div>
             </m.div>
           ))}
@@ -1514,62 +1427,39 @@ function SkillVisualization() {
 
 interface LNATJourneyProps {
   setIsOpen: (val: boolean) => void;
+  content: OverviewContent["journey"];
 }
 
-const journey = [
-  {
-    step: "01",
-    title: "Diagnostic",
-    body: "A baseline assessment of your reading, reasoning and essay writing, and a target set against your chosen universities[cite: 1].",
-    icon: <Target size={20} />,
-  },
-  {
-    step: "02",
-    title: "Skills",
-    body: "Structured work on Section A question types and Section B essay technique, with worked examples[cite: 1].",
-    icon: <BookOpen size={20} />,
-  },
-  {
-    step: "03",
-    title: "Timed Practice",
-    body: "Full-length, exam-condition mocks with detailed feedback to build accuracy and pacing[cite: 1].",
-    icon: <Clock size={20} />,
-  },
-  {
-    step: "04",
-    title: "Essay Coaching",
-    body: "Individual feedback on timed essays to sharpen argument and structure[cite: 1].",
-    icon: <PenLine size={20} />,
-  },
-  {
-    step: "05",
-    title: "Application Support",
-    body: "Registration, deadlines and university strategy so your score lands where it counts[cite: 1].",
-    icon: <GraduationCap size={20} />,
-  },
-];
+type JourneyStep = OverviewContent["journey"]["steps"][number];
 
 // Reusable Card Content Component with Light Theme
-const CardContent = ({ step }: { step: any }) => (
+const CardContent = ({
+  step,
+  phaseLabel,
+}: {
+  step: JourneyStep;
+  phaseLabel: string;
+}) => (
   <div className="flex flex-col text-left">
     <div className="flex items-center gap-3 mb-4">
       <div className="w-10 h-10 rounded-full bg-[#0D1B3E] flex items-center justify-center text-[#C9A84C] shadow-sm flex-shrink-0">
-        {step.icon}
+        <NamedIcon name={step.icon} size={20} />
       </div>
       <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#C9A84C]">
-        Phase {step.step}
+        {phaseLabel} {step.number}
       </span>
     </div>
     <h4 className="text-xl font-serif font-bold text-[#0D1B3E] mb-2 leading-tight">
       {step.title}
     </h4>
     <p className="text-sm text-slate-600 font-light leading-relaxed">
-      {step.body}
+      {step.text}
     </p>
   </div>
 );
 
-function LNATJourney({ setIsOpen }: LNATJourneyProps) {
+function LNATJourney({ setIsOpen, content }: LNATJourneyProps) {
+  const journey = content.steps;
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
 
@@ -1588,24 +1478,14 @@ function LNATJourney({ setIsOpen }: LNATJourneyProps) {
       >
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#C9A84C]/10 border border-[#C9A84C]/20 mb-6">
           <span className="text-[10px] font-bold uppercase tracking-widest text-[#C9A84C]">
-            Your LNAT Journey
+            {content.eyebrow}
           </span>
         </div>
         <h3
           className="text-3xl md:text-4xl lg:text-5xl font-serif text-[#0D1B3E] leading-tight max-w-3xl mx-auto"
           style={{ letterSpacing: "-0.025em" }}
         >
-          How does the LNAT pathway{" "}
-          <span
-            style={{
-              background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
-          >
-            lead to a global law career?
-          </span>
+          {goldText(content.title)}
         </h3>
       </m.div>
 
@@ -1626,7 +1506,10 @@ function LNATJourney({ setIsOpen }: LNATJourneyProps) {
               transition={{ duration: 0.3, ease: "easeOut" }}
               className="w-full bg-white rounded-xl p-6 shadow-[0_12px_40px_rgba(13,27,62,0.1)] border border-slate-200"
             >
-              <CardContent step={journey[clickedStep]} />
+              <CardContent
+                step={journey[clickedStep]}
+                phaseLabel={content.phaseLabel}
+              />
             </m.div>
           </AnimatePresence>
         </div>
@@ -1676,7 +1559,7 @@ function LNATJourney({ setIsOpen }: LNATJourneyProps) {
                   {/* Step Node */}
                   <div className={nodeClasses}>
                     <span className="text-sm font-bold tracking-wider">
-                      {step.step}
+                      {step.number}
                     </span>
                   </div>
 
@@ -1709,7 +1592,10 @@ function LNATJourney({ setIsOpen }: LNATJourneyProps) {
                               : "left-1/2 -translate-x-1/2"
                           }`}
                         />
-                        <CardContent step={step} />
+                        <CardContent
+                          step={step}
+                          phaseLabel={content.phaseLabel}
+                        />
                       </m.div>
                     )}
                   </AnimatePresence>
@@ -1749,7 +1635,7 @@ function LNATJourney({ setIsOpen }: LNATJourneyProps) {
           "
           />
           <span className="relative flex items-center gap-2 tracking-wide">
-            Get Full Guidance
+            {content.ctaLabel}
             <span className="transition-transform duration-300 group-hover:translate-x-1 text-[#C9A84C]">
               →
             </span>
@@ -1779,7 +1665,11 @@ function LNATJourney({ setIsOpen }: LNATJourneyProps) {
 // MAIN EXPORT
 // ─────────────────────────────────────────────────────────────
 
-export default function LNATOverview() {
+export default function LNATOverview({
+  content,
+}: {
+  content: OverviewContent;
+}) {
   const[isOpen, setIsOpen] = useState(false);;
   return (
     <>
@@ -1814,12 +1704,15 @@ export default function LNATOverview() {
         />
 
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-10 lg:py- relative z-10">
-          <LNATHero />
-          <WhyItMattersForIndia />
-          <WhyStudentsChoose />
-          <ExamSnapshot />
-          <SkillVisualization />
-          <LNATJourney setIsOpen={() => setIsOpen(true)} />
+          <LNATHero content={content.intro} />
+          <WhyItMattersForIndia content={content.whyIndia} />
+          <WhyStudentsChoose content={content.whyUs} />
+          <ExamSnapshot content={content.snapshot} />
+          <SkillVisualization content={content.skills} />
+          <LNATJourney
+            setIsOpen={() => setIsOpen(true)}
+            content={content.journey}
+          />
         </div>
       </section>
     </>

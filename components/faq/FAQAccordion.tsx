@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HelpCircle, X, ExternalLink, CalendarCheck } from "lucide-react";
+import { FAQ_DEFAULTS, type FaqContent } from "@/app/faq/content";
 
 // Matches your CMS schema
 export interface FAQItem {
@@ -17,11 +18,14 @@ export interface FAQItem {
 interface FAQCategoryGridProps {
   category: string;
   faqs: FAQItem[];
+  /** Pop-up labels; /faq passes its CMS copy. Optional for components/faq/FAQClient.tsx (not rendered). */
+  content?: FaqContent["faqList"];
 }
 
 export default function FAQCategoryGrid({
   category,
   faqs,
+  content = FAQ_DEFAULTS.faqList,
 }: FAQCategoryGridProps) {
   const [selectedFaq, setSelectedFaq] = useState<FAQItem | null>(null);
 
@@ -142,7 +146,7 @@ export default function FAQCategoryGrid({
                     {selectedFaq.lastReviewedAt && (
                       <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
                         <CalendarCheck size={14} className="text-[#C9A84C]" />
-                        Last Reviewed:{" "}
+                        {content.lastReviewedLabel}{" "}
                         {new Date(
                           selectedFaq.lastReviewedAt,
                         ).toLocaleDateString("en-GB", {
@@ -167,7 +171,7 @@ export default function FAQCategoryGrid({
                           size={14}
                           className="text-[#C9A84C] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                         />
-                        View Official Source
+                        {content.sourceLabel}
                       </a>
                     )}
                   </div>
@@ -180,7 +184,7 @@ export default function FAQCategoryGrid({
                   onClick={() => setSelectedFaq(null)}
                   className="rounded-xl bg-[#0D1B3E] px-6 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#162447]"
                 >
-                  Close Answer
+                  {content.closeLabel}
                 </button>
               </div>
             </motion.div>

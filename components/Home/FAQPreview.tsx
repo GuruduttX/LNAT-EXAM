@@ -9,7 +9,11 @@ import {
   MapPin,
 } from "lucide-react";
 import Link from "next/link";
-import { homeFaqs } from "@/data/homeFaqs";
+import { rich } from "@/lib/pages/rich";
+import type { HomeBottomContent } from "@/app/home-content/bottom";
+
+// Copy lives in app/home-content/bottom.ts (`faqPreview`), editable through the CMS.
+type FAQPreviewContent = HomeBottomContent["faqPreview"];
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -28,10 +32,12 @@ const itemVariants: Variants = {
   },
 };
 
-export default function FAQPreview() {
-  const [openId, setOpenId] = useState<string | null>(homeFaqs[0].id);
+export default function FAQPreview({ content }: { content: FAQPreviewContent }) {
+  const c = content;
+  // Index of the open card; the first one starts open.
+  const [openId, setOpenId] = useState<number | null>(c.faqs.length ? 0 : null);
 
-  const toggleFAQ = (id: string) => {
+  const toggleFAQ = (id: number) => {
     setOpenId(openId === id ? null : id);
   };
 
@@ -86,7 +92,7 @@ export default function FAQPreview() {
             className="inline-flex items-center gap-2 rounded-full border border-[#C9A84C]/20 bg-[#F7F3EC] px-4 py-2 text-sm font-medium text-[#8C6A1F] mb-6"
           >
             <MapPin size={16} />
-            <span>Admissions Guidance</span>
+            <span>{c.badge}</span>
           </m.div>
 
           <m.h2
@@ -96,7 +102,7 @@ export default function FAQPreview() {
             transition={{ delay: 0.1 }}
             className="text-4xl md:text-5xl lg:text-[3.4rem] font-serif tracking-[-0.04em] text-[#0D1B3E] leading-[0.95]"
           >
-            Frequently Asked Questions
+            {rich(c.heading)}
           </m.h2>
 
           <m.p
@@ -106,9 +112,7 @@ export default function FAQPreview() {
             transition={{ delay: 0.15 }}
             className="mt-6 text-[15px] md:text-base text-[#44506B] leading-8 max-w-2xl mx-auto"
           >
-            Clear, structured answers covering the LNAT, UCAS applications,
-            Oxbridge admissions timelines, and the broader UK law school
-            application process for Indian students.
+            {rich(c.intro)}
           </m.p>
         </div>
 
@@ -120,12 +124,12 @@ export default function FAQPreview() {
           viewport={{ once: true, margin: "-50px" }}
           className="flex flex-col gap-5 md:gap-6"
         >
-          {homeFaqs.map((faq, index) => {
-            const isOpen = openId === faq.id;
+          {c.faqs.map((faq, index) => {
+            const isOpen = openId === index;
 
             return (
               <m.div
-                key={faq.id}
+                key={index}
                 variants={itemVariants}
                 className="group"
               >
@@ -138,11 +142,11 @@ export default function FAQPreview() {
                 >
                   {/* Decorative Number */}
                   <div className="absolute -top-5 right-2 text-[88px] md:text-[110px] font-black leading-none text-[#C9A84C]/6 select-none pointer-events-none transition-colors duration-500 group-hover:text-[#C9A84C]/10">
-                    {faq.id}
+                    {faq.number}
                   </div>
 
                   <button
-                    onClick={() => toggleFAQ(faq.id)}
+                    onClick={() => toggleFAQ(index)}
                     className="relative z-10 w-full text-left px-6 md:px-8 py-6 md:py-8"
                     aria-expanded={isOpen}
                   >
@@ -161,7 +165,7 @@ export default function FAQPreview() {
                         <div>
                           <div className="flex items-center gap-3 mb-3">
                             <span className="text-[10px] uppercase tracking-[0.24em] font-semibold text-[#8C6A1F]">
-                              FAQ {faq.id}
+                              {c.faqLabel} {faq.number}
                             </span>
                           </div>
 
@@ -206,21 +210,18 @@ export default function FAQPreview() {
                           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
                             <div className="lg:col-span-8">
                               <p className="text-[15px] md:text-base text-[#44506B] leading-8">
-                                {faq.answer}
+                                {rich(faq.answer)}
                               </p>
                             </div>
 
                             <div className="lg:col-span-4">
                               <div className="rounded-2xl border border-[#C9A84C]/15 bg-[#F7F3EC] p-5 md:p-6 h-full">
                                 <p className="text-[10px] uppercase tracking-[0.22em] text-[#8C6A1F] font-semibold mb-3">
-                                  Guidance Note
+                                  {c.guidanceLabel}
                                 </p>
 
                                 <p className="text-sm text-[#5A647B] leading-7">
-                                  Elite UK law admissions evaluate reasoning,
-                                  intellectual depth, consistency of preparation,
-                                  and academic potential rather than memorized
-                                  legal knowledge.
+                                  {rich(c.guidanceText)}
                                 </p>
                               </div>
                             </div>
@@ -244,10 +245,10 @@ export default function FAQPreview() {
           className="mt-14 md:mt-16 flex justify-center"
         >
           <Link
-            href="/faq"
+            href={c.moreHref}
             className="group inline-flex items-center gap-3 rounded-full border border-[#0D1B3E]/10 bg-white px-6 py-3 text-sm font-medium text-[#0D1B3E] transition-all duration-300 hover:border-[#C9A84C]/30 hover:shadow-[0_10px_30px_rgba(13,27,62,0.06)]"
           >
-            Explore More Questions
+            {c.moreLabel}
             <ArrowRight className="w-4 h-4 text-[#C9A84C] transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </m.div>

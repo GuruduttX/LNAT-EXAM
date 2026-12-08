@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -17,6 +18,9 @@ import RelatedUniversities from "@/components/Topic/RelatedUniversities";
 import TopicSubtopicSections from "@/components/Topic/TopicSubtopicSections";
 import TopicFAQSection from "@/components/Topic/TopicFAQSection";
 import TopicFinalCTA from "@/components/Topic/TopicFinalCTA";
+import { getPageContent } from "@/lib/pages/getPageContent";
+import { plain, rich } from "@/lib/pages/rich";
+import { TOPIC_TEMPLATE_PAGE } from "./content";
 
 interface PageProps {
   params: Promise<{
@@ -41,13 +45,16 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: PageProps) {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategoryBySlug(slug);
 
   if (!category) {
+    const { meta } = await getPageContent(TOPIC_TEMPLATE_PAGE);
     return {
-      title: "Topic Not Found | LNAT Exam India",
+      title: plain(meta.notFoundTitle),
     };
   }
 
@@ -147,7 +154,10 @@ async function getTopicContent(category: ICategory): Promise<TopicHubContent> {
 
 export default async function TopicHubPage({ params }: PageProps) {
   const { slug } = await params;
-  const categoryDocument = await getCategoryBySlug(slug);
+  const [c, categoryDocument] = await Promise.all([
+    getPageContent(TOPIC_TEMPLATE_PAGE),
+    getCategoryBySlug(slug),
+  ]);
 
   if (!categoryDocument || categoryDocument.status !== "published") {
     notFound();
@@ -171,6 +181,7 @@ export default async function TopicHubPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <TopicHubHero
+        content={c.hero}
         category={category}
         stats={{
           posts: posts.length,
@@ -179,25 +190,31 @@ export default async function TopicHubPage({ params }: PageProps) {
         }}
       />
 
-      <TopicOverviewSection intro={category.intro} />
+      <TopicOverviewSection content={c.overview} intro={category.intro} />
 
       <BlogArchiveGrid blogs={posts} />
 
-      <RelatedUniversities universities={universities} />
+      <RelatedUniversities
+        content={c.relatedUniversities}
+        universities={universities}
+      />
 
-      <TopicSubtopicSections subtopics={subtopicSections} />
+      <TopicSubtopicSections
+        content={c.subtopics}
+        subtopics={subtopicSections}
+      />
 
-      <TopicFAQSection faqItems={category.faqs} />
+      <TopicFAQSection content={c.faq} faqItems={category.faqs} />
 
       {siblingCategories.length ? (
         <section className="px-6 pb-12">
           <div className="mx-auto max-w-6xl">
             <div className="max-w-3xl">
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#b08d4f]">
-                Continue Exploring
+                {c.relatedTopics.eyebrow}
               </p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0e1b2a]">
-                Related topic pages
+                {rich(c.relatedTopics.heading)}
               </h2>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -215,7 +232,7 @@ export default async function TopicHubPage({ params }: PageProps) {
         </section>
       ) : null}
 
-      <TopicFinalCTA />
+      <TopicFinalCTA content={c.finalCta} />
     </main>
   );
 }

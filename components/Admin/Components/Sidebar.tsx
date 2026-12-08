@@ -9,6 +9,7 @@ import {
   FolderDown,
   Inbox,
   Layers3,
+  ImageUp,
   LogOutIcon,
   X,
 } from "lucide-react";
@@ -24,6 +25,7 @@ const menu = [
   { name: "FAQs", icon: HelpCircle, slug: "/admin/faqs" },
   { name: "Resources", icon: FolderDown, slug: "/admin/resources" },
   { name: "Enquiries", icon: Inbox, slug: "/admin/enquiries" },
+  { name: "Media upload", icon: ImageUp, slug: "/admin/media-upload" },
 ];
 
 export default function Sidebar({

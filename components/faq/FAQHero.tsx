@@ -18,64 +18,10 @@ import {
 } from "lucide-react";
 import EnquiryPopupForm from "@/utils/EnquiryForm";
 import Breadcrumbs from "@/components/shared/Breadcrumbs";
+import { rich } from "@/lib/pages/rich";
+import type { FaqContent } from "@/app/faq/content";
 
-// --- 10 Highly Relevant FAQs for Indian Students ---
-const LNAT_FAQS = [
-  {
-    id: 1,
-    q: "What is the LNAT?",
-    a: "The LNAT is a 2h15m computer-based admissions test for undergraduate law. It has 42 multiple-choice questions and one essay, and it tests reasoning and writing rather than legal knowledge.",
-  },
-  {
-    id: 2,
-    q: "What is the full form of LNAT?",
-    a: "LNAT stands for Law National Aptitude Test, also called the National Admissions Test for Law.",
-  },
-  {
-    id: 3,
-    q: "What is the LNAT exam pattern?",
-    a: "Section A has 42 multiple-choice questions on 12 passages in 95 minutes. Section B is one essay from three prompts in 40 minutes.",
-  },
-  {
-    id: 4,
-    q: "What is a good LNAT score?",
-    a: "There is no universal pass mark. A score of 25+ is broadly competitive, while the most selective universities often see higher averages.",
-  },
-  {
-    id: 5,
-    q: "Which universities require the LNAT?",
-    a: "Nine UK universities require it: Oxford, Cambridge, UCL, LSE, KCL, Durham, Bristol, Glasgow and SOAS, with additional international universities including JGLS.",
-  },
-  {
-    id: 6,
-    q: "Is the LNAT required in India?",
-    a: "Yes. JGLS requires LNAT-UK as its mandatory entrance test, and Indian students applying to UK LNAT universities also need it.",
-  },
-  {
-    id: 7,
-    q: "When does registration open?",
-    a: "Registration opens on 1 August for entry the following year, and testing runs from 1 September to 31 July.",
-  },
-  {
-    id: 8,
-    q: "Can I retake the LNAT?",
-    a: "No. You get one sitting per admissions cycle, and only the first attempt counts.",
-  },
-  {
-    id: 9,
-    q: "How long should I prepare?",
-    a: "Usually 6-12 weeks of timed practice, with an earlier start recommended for Oxbridge applicants.",
-  },
-  {
-    id: 10,
-    q: "Do you offer LNAT coaching?",
-    a: "Yes. We offer online and in-person LNAT coaching with mentor feedback and full mocks.",
-  },
-];
-
-// Split FAQs for the two scrolling columns to create the Masonry effect
-const col1Faqs = LNAT_FAQS.filter((_, i) => i % 2 === 0);
-const col2Faqs = LNAT_FAQS.filter((_, i) => i % 2 !== 0);
+type FeaturedFaq = FaqContent["hero"]["featured"][number];
 
 // Design System Variants
 const fadeUp: Variants = {
@@ -92,16 +38,17 @@ const stagger: Variants = {
   visible: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
 };
 
-export default function FAQHero() {
+export default function FAQHero({ content }: { content: FaqContent["hero"] }) {
+  // Split FAQs for the two scrolling columns to create the Masonry effect
+  const col1Faqs = content.featured.filter((_, i) => i % 2 === 0);
+  const col2Faqs = content.featured.filter((_, i) => i % 2 !== 0);
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedFaq, setSelectedFaq] = useState<(typeof LNAT_FAQS)[0] | null>(
-    null,
-  );
+  const [selectedFaq, setSelectedFaq] = useState<FeaturedFaq | null>(null);
 
   // Reusable FAQ Card Component
-  const FaqCard = ({ faq }: { faq: (typeof LNAT_FAQS)[0] }) => (
+  const FaqCard = ({ faq }: { faq: FeaturedFaq }) => (
     <div
       onClick={() => setSelectedFaq(faq)}
       className="group cursor-pointer rounded-2xl border border-black/[0.07] bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#C9A84C]/40 hover:shadow-[0_16px_40px_rgba(0,0,0,0.08)]"
@@ -110,10 +57,10 @@ export default function FAQHero() {
         <HelpCircle size={14} strokeWidth={2.5} />
       </div>
       <h3 className="text-[13px] font-bold leading-snug text-[#0D1B3E] transition-colors group-hover:text-[#C9A84C]">
-        {faq.q}
+        {faq.question}
       </h3>
       {/** this is only for the AEO and GEO */}
-      <div className="sr-only">{faq.a}</div>
+      <div className="sr-only">{faq.answer}</div>
     </div>
   );
 
@@ -132,13 +79,7 @@ export default function FAQHero() {
         />
 
         <div className="relative z-10 mx-auto max-w-[1280px]">
-          <Breadcrumbs
-            items={[
-              { label: "Home", href: "/" },
-              { label: "FAQs", href: "/faq" },
-            ]}
-            className="mb-8"
-          />
+          <Breadcrumbs items={content.breadcrumbs} className="mb-8" />
 
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
             {/* ========================================== */}
@@ -157,7 +98,7 @@ export default function FAQHero() {
               >
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0D1B3E]/12 bg-[#0D1B3E]/[0.06] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#0D1B3E]">
                   <Globe2 size={12} className="text-[#C9A84C]" />
-                  Complete LNAT Answer Hub
+                  {content.badge}
                 </span>
               </motion.div>
 
@@ -166,10 +107,10 @@ export default function FAQHero() {
                 variants={fadeUp}
                 className="text-center text-[clamp(1.9rem,4.5vw,3.5rem)] font-extrabold leading-tight tracking-tight text-[#0D1B3E] lg:text-start"
               >
-                LNAT FAQ: The Complete Answer Hub{" "}
+                {content.titleLead}{" "}
                 <br className="hidden lg:block" />
                 <span className="bg-gradient-to-r from-[#C9A84C] to-[#E8C96A] bg-clip-text text-transparent">
-                  for Indian Students
+                  {content.titleHighlight}
                 </span>
               </motion.h1>
 
@@ -178,9 +119,7 @@ export default function FAQHero() {
                 variants={fadeUp}
                 className="mx-auto mt-5 max-w-xl text-center text-[14px] leading-relaxed text-slate-500 lg:mx-0 lg:text-start"
               >
-                The complete LNAT FAQ for Indian students, grouped by theme and
-                updated each cycle. If your question is not here, message us and
-                we will answer it.
+                {rich(content.lead)}
               </motion.p>
 
               {/* CTA Buttons */}
@@ -197,7 +136,7 @@ export default function FAQHero() {
                   }}
                   onClick={() => setIsOpen(true)}
                 >
-                  Ask a Question
+                  {content.askLabel}
                   <ArrowRight
                     size={14}
                     className="transition-transform duration-200 group-hover:translate-x-1"
@@ -206,7 +145,7 @@ export default function FAQHero() {
 
                 <button className="group inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-black/[0.07] bg-white px-6 py-3.5 text-[14px] font-bold text-[#0D1B3E] shadow-sm transition-all duration-300 hover:bg-slate-50 hover:shadow-md sm:w-auto">
                   <Search size={14} className="text-[#C9A84C]" />
-                  Browse Topics
+                  {content.browseLabel}
                 </button>
               </motion.div>
             </motion.div>
@@ -303,12 +242,12 @@ export default function FAQHero() {
                   </div>
 
                   <h3 className="mb-4 text-[18px] font-bold leading-snug text-[#0D1B3E]">
-                    {selectedFaq.q}
+                    {selectedFaq.question}
                   </h3>
 
                   <div className="rounded-xl border border-black/[0.05] bg-[#FDFBF7] p-5">
                     <p className="text-[14px] leading-relaxed text-slate-600">
-                      {selectedFaq.a}
+                      {selectedFaq.answer}
                     </p>
                   </div>
 
@@ -317,7 +256,7 @@ export default function FAQHero() {
                       onClick={() => setSelectedFaq(null)}
                       className="rounded-xl bg-[#0D1B3E] px-6 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#162447]"
                     >
-                      Close Answer
+                      {content.closeLabel}
                     </button>
                   </div>
                 </div>

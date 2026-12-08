@@ -2,32 +2,39 @@
 
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import type { SiteChromeContent } from "@/utils/siteChrome.content";
 
-const whatsappNumber = "9479982443";
+// Copy: the CMS "site-chrome" page (utils/siteChrome.content.ts, `whatsappButton`),
+// read in app/layout.tsx and passed in as the `content` prop. Its `link` is
+// {{BRAND.whatsappUrl}}, filled in from the site settings before it gets here.
 
-const whatsappMessage = encodeURIComponent(
-  "Hi, I want guidance for my LNAT and law admissions journey.",
-);
+/** The chat link with the prefilled message added as ?text=... ("#" when there is no link). */
+function whatsappHrefOf(link: string, message: string): string {
+  if (!link) return "#";
+  if (!message) return link;
+  return `${link}${link.includes("?") ? "&" : "?"}text=${encodeURIComponent(message)}`;
+}
 
-const whatsappHref = whatsappNumber
-  ? `https://wa.me/9479982443?text=${whatsappMessage}`
-  : "#";
-
-export default function FloatingWhatsAppButton() {
+export default function FloatingWhatsAppButton({
+  content: c,
+}: {
+  content: SiteChromeContent["whatsappButton"];
+}) {
   const pathname = usePathname();
 
   if (pathname?.startsWith("/admin")) {
     return null;
   }
 
-  const hasWhatsappNumber = Boolean(whatsappNumber);
+  const whatsappHref = whatsappHrefOf(c.link.trim(), c.message.trim());
+  const hasWhatsappNumber = whatsappHref !== "#";
 
   return (
     <a
       href={whatsappHref}
       target={hasWhatsappNumber ? "_blank" : undefined}
       rel={hasWhatsappNumber ? "noreferrer" : undefined}
-      aria-label="Chat with LNAT Exam India on WhatsApp"
+      aria-label={c.ariaLabel}
       aria-disabled={!hasWhatsappNumber}
       onClick={(event) => {
         if (!hasWhatsappNumber) {
@@ -42,7 +49,7 @@ export default function FloatingWhatsAppButton() {
     >
       <span className="absolute inset-0 rounded-full bg-green-400/20 blur-md" />
       <Image
-        src="/images/WhatsApp_icon.png.webp"
+        src={c.iconSrc}
         alt=""
         width={44}
         height={44}

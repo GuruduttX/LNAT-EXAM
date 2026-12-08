@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { m, useInView, Variants } from "framer-motion";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import Link from "next/link";
+import { rich } from "@/lib/pages/rich";
+import type { HomeTopContent } from "@/app/home-content/top";
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -19,40 +21,14 @@ const fadeUp: Variants = {
   },
 };
 
-const resourceLinks = [
-  {
-    id: "01",
-    title: "What is the LNAT?",
-    description: "The complete beginner's guide",
-    href: "/what-is-lnat",
-  },
-  {
-    id: "02",
-    title: "LNAT universities",
-    description: "Who requires it, and their expectations",
-    href: "/universities",
-  },
-  {
-    id: "03",
-    title: "How to apply from India",
-    description: "LNAT + UCAS, step by step",
-    href: "/how-to-apply",
-  },
-  {
-    id: "04",
-    title: "LNAT topics",
-    description: "Every guide in one place",
-    href: "/topics",
-  },
-  {
-    id: "05",
-    title: "FAQ",
-    description: "Quick answers to common questions",
-    href: "/faq",
-  },
-];
+// Copy lives in app/home-content/top.ts (`freeResources`), editable through the CMS.
+type FreeResourcesContent = HomeTopContent["freeResources"];
 
-export default function FreeResourcesIndex() {
+export default function FreeResourcesIndex({
+  content,
+}: {
+  content: FreeResourcesContent;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
 
@@ -71,19 +47,19 @@ export default function FreeResourcesIndex() {
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#C9A84C]/10 border border-[#C9A84C]/20 mb-6">
                 <BookOpen size={12} className="text-[#C9A84C]" />
                 <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#C9A84C]">
-                  Free LNAT Resources
+                  {content.eyebrow}
                 </span>
               </div>
 
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif text-[#0D1B3E] leading-[1.15] mb-6 tracking-tight">
-                Not ready to enrol? <br />
-                <span className="text-[#C9A84C] italic">Start anyway.</span>
+                {content.titleLead} <br />
+                <span className="text-[#C9A84C] italic">
+                  {content.titleHighlight}
+                </span>
               </h2>
 
               <p className="text-base text-slate-600 leading-relaxed font-light">
-                Our free resources include practice papers and sample essays,
-                and our guides cover the whole exam: Section A, Section B,
-                scoring, registration and dates & deadlines.
+                {rich(content.text)}
               </p>
             </m.div>
           </m.div>
@@ -97,20 +73,20 @@ export default function FreeResourcesIndex() {
           >
             <m.div variants={fadeUp} className="mb-4 hidden lg:block">
               <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
-                Explore Library
+                {content.listLabel}
               </span>
             </m.div>
 
             <div className="border-t border-[#0D1B3E]/10">
-              {resourceLinks.map((link, index) => (
-                <m.div key={link.id} variants={fadeUp}>
+              {content.links.map((link, index) => (
+                <m.div key={`${link.number}-${index}`} variants={fadeUp}>
                   <Link
                     href={link.href}
                     className="group flex flex-col sm:flex-row sm:items-center justify-between py-5 border-b border-[#0D1B3E]/10 transition-colors duration-300 hover:bg-[#0D1B3E]/[0.02] px-2 -mx-2 rounded-sm"
                   >
                     <div className="flex items-start sm:items-center gap-4 md:gap-6 mb-2 sm:mb-0">
                       <span className="text-xs font-serif text-slate-400 mt-1 sm:mt-0 transition-colors group-hover:text-[#C9A84C]">
-                        {link.id}
+                        {link.number}
                       </span>
                       <div>
                         <h3 className="text-lg md:text-xl font-serif text-[#0D1B3E] transition-colors duration-300 group-hover:text-[#C9A84C]">

@@ -488,6 +488,7 @@ export const enquirySources = [
   "about-page",
   "university-page",
   "topics-page",
+  "custom-page",
 ] as const;
 
 export const enquiryStatuses = [
